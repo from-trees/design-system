@@ -92,6 +92,8 @@ Build shared UI changes in this repository and explore their behavior in the cat
 
 All changes require a PR with screenshots and behavior evidence where relevant. Main publishes the catalog automatically. Evaluation tarballs can be attached to prereleases for coordinated app review; package registry publication is a separate explicit maintainer workflow from main. Do not overwrite published versions.
 
+Look for the `verify` PR check in `Verify components`; `Publish catalog` publishes the catalog on matching path changes pushed to `main` or a manual run.
+
 See [API](docs/components.md), [conventions](docs/conventions.md), [adoption](docs/adoption.md), and [roadmap](docs/roadmap.md).
 
 ### Standard admin tables (0.9.0 catalog review)
