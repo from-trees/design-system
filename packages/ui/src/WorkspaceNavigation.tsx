@@ -23,6 +23,8 @@ export type NavigationGroup = NavigationDestination & {
 };
 export type NavigationHandler = (destination: NavigationDestination) => void;
 const wide = "@container workspace (min-width: 761px)";
+const phone =
+  "@media (pointer: coarse) and (max-device-width: 640px), (pointer: coarse) and (max-device-height: 640px)";
 const styles = stylex.create({
   container: {
     containerType: "inline-size",
@@ -35,7 +37,7 @@ const styles = stylex.create({
     height: "100%",
     minHeight: 0,
     boxSizing: "border-box",
-    display: { default: "block", [wide]: "grid" },
+    display: { default: "block", [wide]: { default: "grid", [phone]: "block" } },
     gridTemplateColumns: "216px minmax(0,1fr)",
     backgroundColor: color.canvas,
     color: color.ink,
@@ -56,7 +58,7 @@ const styles = stylex.create({
   sidebar: {
     minHeight: 0,
     overflowY: "auto",
-    display: { default: "none", [wide]: "flex" },
+    display: { default: "none", [wide]: { default: "flex", [phone]: "none" } },
     flexDirection: "column",
     gap: space.lg,
     padding: space.lg,
@@ -73,7 +75,7 @@ const styles = stylex.create({
     overflowWrap: "anywhere",
   },
   mobile: {
-    display: { default: "flex", [wide]: "none" },
+    display: { default: "flex", [wide]: { default: "none", [phone]: "flex" } },
     alignItems: "center",
     justifyContent: "space-between",
     gap: space.md,
@@ -88,7 +90,7 @@ const styles = stylex.create({
     minHeight: 0,
     overflowY: "auto",
     flexGrow: 1,
-    padding: { default: space.md, [wide]: space.lg },
+    padding: { default: space.md, [wide]: { default: space.lg, [phone]: space.md } },
   },
   nav: { display: "flex", flexDirection: "column", gap: space.lg, minWidth: 0 },
   group: { margin: 0, padding: 0, borderWidth: 0, minWidth: 0 },
@@ -120,7 +122,7 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
     gap: space.sm,
-    minHeight: { default: 44, [wide]: metrics.control },
+    minHeight: { default: 44, [wide]: { default: metrics.control, [phone]: 44 } },
     boxSizing: "border-box",
     paddingBlock: space.xs,
     paddingInline: space.sm,

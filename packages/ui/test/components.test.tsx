@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, within, waitFor } from "@testing-library/react";
+import { act, render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   ActionGroup,
@@ -266,6 +266,30 @@ function OverlayHarness({
 }
 
 describe("overlays", () => {
+  it("uses visual viewport CSS pixels at a reduced page scale", async () => {
+    const viewport = Object.assign(new EventTarget(), { height: 1569, scale: 0.46 });
+    vi.stubGlobal("visualViewport", viewport);
+    try {
+      const user = userEvent.setup();
+      render(<OverlayHarness side />);
+      await user.click(screen.getByRole("button", { name: "Open task" }));
+      const overlay = screen.getByRole("dialog").closest('[data-ft-ui="overlay"]');
+      expect(overlay?.getAttribute("style")).toContain("1569px");
+      act(() => {
+        viewport.height = 1100;
+        viewport.dispatchEvent(new Event("resize"));
+      });
+      expect(overlay?.getAttribute("style")).toContain("1100px");
+      act(() => {
+        viewport.scale = 1;
+        viewport.dispatchEvent(new Event("resize"));
+      });
+      expect(overlay?.getAttribute("style")).not.toContain("1100px");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it.each([
     { side: false, fullScreen: false },
     { side: true, fullScreen: false },

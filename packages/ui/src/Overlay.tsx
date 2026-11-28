@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   ModalOverlay,
   Modal,
@@ -46,7 +46,8 @@ const backPage = stylex.keyframes({
   from: { transform: "translateX(-24px)", opacity: 0.65 },
   to: { transform: "translateX(0)", opacity: 1 },
 });
-const narrow = "@media (max-width: 640px)";
+const narrow =
+  "@media (max-width: 640px), (pointer: coarse) and (max-device-width: 640px), (pointer: coarse) and (max-device-height: 640px)";
 const styles = stylex.create({
   overlay: {
     position: "fixed",
@@ -61,6 +62,7 @@ const styles = stylex.create({
     padding: { default: 20, [narrow]: 12 },
     boxSizing: "border-box",
   },
+  scaledViewport: (height: string) => ({ height }),
   fullscreenOverlay: { padding: 0 },
   workflowOverlay: {
     padding: { default: 24, [narrow]: 12 },
@@ -89,15 +91,17 @@ const styles = stylex.create({
     overflow: "hidden",
   },
   drawer: {
-    width: "min(480px, 100%)",
+    width: "100%",
+    maxWidth: { default: 480, [narrow]: "100%" },
     height: "100%",
     borderRadius: 0,
     borderTopWidth: 0,
     borderBottomWidth: 0,
     borderRightWidth: 0,
+    borderLeftWidth: { default: 1, [narrow]: 0 },
   },
   workflowDrawer: {
-    width: "min(640px, 100%)",
+    maxWidth: { default: 640, [narrow]: "100%" },
     animationName: {
       default: "none",
       ":is([data-entering])": slideIn,
@@ -109,11 +113,7 @@ const styles = stylex.create({
     },
     animationTimingFunction: "cubic-bezier(0.2, 0, 0, 1)",
   },
-  wideWorkflowDrawer: { width: "min(1100px, 100%)" },
-  phoneDrawer: {
-    width: { default: null, [narrow]: "100%" },
-    borderLeftWidth: { default: null, [narrow]: 0 },
-  },
+  wideWorkflowDrawer: { maxWidth: { default: 1100, [narrow]: "100%" } },
   dialog: {
     width: "100%",
     minWidth: 0,
@@ -222,6 +222,21 @@ function Overlay({
   navigation?: Pick<NavigableSidePanelProps, "pageKey" | "depth" | "back">;
 }) {
   const theme = useThemeStyles();
+  const [scaledHeight, setScaledHeight] = useState<number>();
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    if (!open || !viewport) return;
+
+    const resize = () => {
+      // React Aria normalizes height by scale. At a scale below 1, the fixed
+      // overlay uses layout CSS pixels and needs the longer, unscaled height.
+      setScaledHeight(viewport.scale < 1 ? viewport.height : undefined);
+    };
+
+    resize();
+    viewport.addEventListener("resize", resize);
+    return () => viewport.removeEventListener("resize", resize);
+  }, [open]);
   const descriptionId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -293,6 +308,7 @@ function Overlay({
         side && styles.drawerOverlay,
         fullScreen && styles.fullscreenOverlay,
         workflow && styles.workflowOverlay,
+        scaledHeight !== undefined && styles.scaledViewport(`${scaledHeight}px`),
       )}
     >
       <Modal
@@ -303,7 +319,6 @@ function Overlay({
           workflow && styles.workflow,
           workflowPanel && styles.workflowDrawer,
           wideWorkflowPanel && styles.wideWorkflowDrawer,
-          side && styles.phoneDrawer,
         )}
       >
         <AriaDialog
