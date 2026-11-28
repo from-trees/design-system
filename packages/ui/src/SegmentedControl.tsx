@@ -4,6 +4,8 @@ import { color, metrics } from "./tokens.stylex";
 import { Icon, type IconName } from "./Icon";
 import { Select } from "./Field";
 const narrow = "@container segmented-control (max-width: 420px)";
+const phone =
+  "@media (pointer: coarse) and (max-device-width: 640px), (pointer: coarse) and (max-device-height: 640px)";
 const styles = stylex.create({
   container: {
     containerType: "inline-size",
@@ -11,8 +13,8 @@ const styles = stylex.create({
     minWidth: 0,
     width: "100%",
   },
-  wide: { display: { default: "block", [narrow]: "none" } },
-  narrow: { display: { default: "none", [narrow]: "block" } },
+  wide: { display: { default: "block", [narrow]: "none", [phone]: "none" } },
+  narrow: { display: { default: "none", [narrow]: "block", [phone]: "block" } },
   root: {
     display: "inline-flex",
     gap: 3,
