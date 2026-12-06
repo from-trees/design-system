@@ -50,6 +50,7 @@ import {
   Undo2,
   X,
   CircleHelp,
+  TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
 const icons = {
@@ -90,6 +91,7 @@ const icons = {
   check: Check,
   info: Info,
   help: CircleHelp,
+  warning: TriangleAlert,
   search: Search,
   external: ExternalLink,
   chevronDown: ChevronDown,

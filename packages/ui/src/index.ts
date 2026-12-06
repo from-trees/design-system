@@ -36,6 +36,7 @@ export {
   marginInline,
 } from "./utilities";
 export { List, type ListItem, type ListStatus, type ListProps } from "./List";
+export { DiagnosticIndicator, type DiagnosticOccurrence, type DiagnosticIndicatorProps } from "./DiagnosticIndicator";
 export { InfoTooltip, type InfoTooltipProps } from "./InfoTooltip";
 export type { ParameterControlProps } from "./ParameterContext";
 export {
