@@ -1,3 +1,4 @@
+import { DiagnosticsExample } from "./DiagnosticsExample";
 import { CustomerNotePrototype } from "./CustomerNotePrototype";
 import { ObstructionMenuExample } from "./ObstructionMenuExample";
 import { EmailDeliveryPrototype } from "./EmailDeliveryPrototype";
@@ -1164,6 +1165,7 @@ export function Demo({ page, state }: { page: PageId; state: ExampleState }) {
     case "feedback":
       return (
         <Stack>
+          <DiagnosticsExample />
           <div {...stylex.props(s.row)}>
             <Badge>Draft</Badge>
             <Badge tone="success">Saved</Badge>

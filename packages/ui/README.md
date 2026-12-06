@@ -101,3 +101,9 @@ from the row action.
 Text columns may opt into `fillWidth: true` to use the available horizontal column width while remaining on one line. Values truncate with ellipsis only at the column edge. Other columns retain their compact width cap. Metadata keeps its existing compact presentation.
 
 `Dialog`, `SidePanel`, and `TaskHeader` accept optional `headerActions` for controls such as a contextual button with `icon="help"`. Applications supply the accessible name and behavior.
+
+### Scoped diagnostics
+
+Place `DiagnosticIndicator` in a card header’s `actions`. Supply a short `label` and one `DiagnosticOccurrence` per occurrence visible to the current user. Each occurrence has a unique `id`, a `scopeId`, a severity (`error` or `warning`), a stable `type`, a shared human-readable `typeLabel` for that type, and an individual `message`. Set `suppressed: true` on dismissed occurrences. Applications resolve access and suppression before passing data to the component. The component excludes suppressed occurrences before deriving any count or group. Pass `scopeId` for an exact match, or omit it for all supplied scopes.
+
+The trigger displays the visible total. Activate it to see errors first, then warnings. Each type starts collapsed and shows its occurrence count. Enter or Space expands a focused type. Escape closes the popup and returns focus to the header control. The Status & feedback catalog page demonstrates 142 occurrences of a single type, mixed severities, a suppressed occurrence and an empty card.

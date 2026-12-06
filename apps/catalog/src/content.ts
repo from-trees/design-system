@@ -377,6 +377,7 @@ export const behavior: Partial<Record<PageId, string[]>> = {
     "Use Back for the previous view and Close to return to the table.",
   ],
   feedback: [
+    "The header indicator counts visible occurrences within its scope. Open it to inspect errors and warnings by type. Expand a type to see its occurrences. Escape closes the disclosure and returns focus to the indicator.",
     "Errors use alert announcements. Status updates use polite announcements.",
     "Messages belong beside their action. Badges carry a text label as well as color.",
     "Shimmer placeholders match the incoming content. The owning region announces loading; reduced-motion preferences disable animation. Replace placeholders with content or an error and retry.",

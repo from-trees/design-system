@@ -1,0 +1,193 @@
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { Button, Dialog, DialogTrigger, Popover } from "react-aria-components";
+import * as stylex from "@stylexjs/stylex";
+import { Icon } from "./Icon";
+import { useThemeStyles } from "./theme";
+import { color, space } from "./tokens.stylex";
+
+export type DiagnosticOccurrence = {
+  id: string;
+  severity: "error" | "warning";
+  type: string;
+  typeLabel: string;
+  message: string;
+  scopeId: string;
+  suppressed?: boolean;
+};
+
+export type DiagnosticIndicatorProps = {
+  label: string;
+  occurrences: readonly DiagnosticOccurrence[];
+  scopeId?: string;
+};
+
+const styles = stylex.create({
+  trigger: {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: space.xs,
+    minHeight: 24,
+    minWidth: 24,
+    paddingInline: space.xs,
+    borderWidth: 0,
+    borderRadius: 6,
+    backgroundColor: { default: "transparent", ":hover": color.hovered },
+    color: color.muted,
+    cursor: "pointer",
+    fontVariantNumeric: "tabular-nums",
+    outline: { default: "none", ":focus-visible": `2px solid ${color.focus}` },
+    outlineOffset: 2,
+  },
+  warning: { color: color.warning },
+  error: { color: color.danger },
+  popover: {
+    boxSizing: "border-box",
+    width: "min(360px, calc(100vw - 24px))",
+    maxHeight: "min(440px, var(--available-height))",
+    overflowY: "auto",
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    borderRadius: 8,
+    backgroundColor: color.surface,
+    color: color.ink,
+    boxShadow: "0 4px 18px #0002",
+    zIndex: 300,
+  },
+  dialog: { padding: space.lg, overflowWrap: "anywhere" },
+  heading: { marginBlock: 0, fontSize: 16 },
+  severity: {
+    marginBlockStart: space.lg,
+    marginBlockEnd: space.xs,
+    fontSize: 13,
+  },
+  group: {
+    width: "100%",
+    display: "flex",
+    alignItems: "center",
+    gap: space.sm,
+    textAlign: "start",
+    backgroundColor: { default: "transparent", ":hover": color.hovered },
+    borderWidth: 0,
+    borderRadius: 4,
+    padding: space.sm,
+    color: color.ink,
+    cursor: "pointer",
+    outline: { default: "none", ":focus-visible": `2px solid ${color.focus}` },
+  },
+  count: {
+    marginInlineStart: "auto",
+    color: color.muted,
+    fontVariantNumeric: "tabular-nums",
+  },
+  list: { paddingInlineStart: space.xl, marginBlock: space.sm },
+});
+
+function DiagnosticGroup({ items }: { items: DiagnosticOccurrence[] }) {
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-label={
+          items[0].typeLabel +
+          ", " +
+          items.length +
+          (items.length === 1 ? " occurrence" : " occurrences")
+        }
+        onClick={() => setOpen(!open)}
+        {...stylex.props(styles.group)}
+      >
+        <Icon name={open ? "chevronDown" : "chevronRight"} size={14} />
+        {items[0].typeLabel}
+        <span {...stylex.props(styles.count)}>{items.length}</span>
+      </button>
+      <ul id={listId} hidden={!open} {...stylex.props(styles.list)}>
+        {open && items.map((item) => <li key={item.id}>{item.message}</li>)}
+      </ul>
+    </>
+  );
+}
+
+export function DiagnosticIndicator({
+  label,
+  occurrences,
+  scopeId,
+}: DiagnosticIndicatorProps) {
+  const theme = useThemeStyles();
+  const dialogRef = useRef<HTMLElement>(null);
+  // A live suppression or scope change can remove the focused group.
+  useLayoutEffect(() => {
+    if (dialogRef.current && document.activeElement === document.body)
+      dialogRef.current.focus();
+  }, [occurrences, scopeId]);
+  const groups = {
+    error: new Map<string, DiagnosticOccurrence[]>(),
+    warning: new Map<string, DiagnosticOccurrence[]>(),
+  };
+  const counts = { error: 0, warning: 0 };
+  for (const item of occurrences) {
+    if (item.suppressed || (scopeId !== undefined && item.scopeId !== scopeId))
+      continue;
+    const level = groups[item.severity];
+    const group = level.get(item.type);
+    if (group) group.push(item);
+    else level.set(item.type, [item]);
+    counts[item.severity]++;
+  }
+  const count = counts.error + counts.warning;
+  const title = label + " diagnostics";
+  return (
+    <DialogTrigger>
+      <Button
+        aria-label={
+          title + ", " + count + (count === 1 ? " occurrence" : " occurrences")
+        }
+        {...stylex.props(
+          styles.trigger,
+          counts.error > 0
+            ? styles.error
+            : counts.warning > 0 && styles.warning,
+        )}
+      >
+        <Icon name={count ? "warning" : "check"} size={16} />
+        {count}
+      </Button>
+      <Popover
+        placement="bottom end"
+        offset={6}
+        {...stylex.props(theme, styles.popover)}
+      >
+        <Dialog
+          ref={dialogRef}
+          aria-label={title}
+          {...stylex.props(styles.dialog)}
+        >
+          <h2 {...stylex.props(styles.heading)}>{title}</h2>
+          {count === 0 && <p>No warnings or errors.</p>}
+          {(["error", "warning"] as const).map(
+            (severity) =>
+              counts[severity] > 0 && (
+                <section
+                  key={severity}
+                  aria-label={severity === "error" ? "Errors" : "Warnings"}
+                >
+                  <h3 {...stylex.props(styles.severity)}>
+                    {severity === "error" ? "Errors" : "Warnings"} (
+                    {counts[severity]})
+                  </h3>
+                  {Array.from(groups[severity], ([type, items]) => (
+                    <DiagnosticGroup key={type} items={items} />
+                  ))}
+                </section>
+              ),
+          )}
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
+  );
+}
