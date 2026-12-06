@@ -56,6 +56,12 @@ const styles = stylex.create({
     zIndex: 300,
   },
   dialog: { padding: space.lg, overflowWrap: "anywhere" },
+  header: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space.sm,
+  },
   heading: { marginBlock: 0, fontSize: 16 },
   severity: {
     marginBlockStart: space.lg,
@@ -119,12 +125,6 @@ export function DiagnosticIndicator({
   scopeId,
 }: DiagnosticIndicatorProps) {
   const theme = useThemeStyles();
-  const dialogRef = useRef<HTMLElement>(null);
-  // A live suppression or scope change can remove the focused group.
-  useLayoutEffect(() => {
-    if (dialogRef.current && document.activeElement === document.body)
-      dialogRef.current.focus();
-  }, [occurrences, scopeId]);
   const groups = {
     error: new Map<string, DiagnosticOccurrence[]>(),
     warning: new Map<string, DiagnosticOccurrence[]>(),
@@ -162,32 +162,61 @@ export function DiagnosticIndicator({
         offset={6}
         {...stylex.props(theme, styles.popover)}
       >
-        <Dialog
-          ref={dialogRef}
-          aria-label={title}
-          {...stylex.props(styles.dialog)}
-        >
-          <h2 {...stylex.props(styles.heading)}>{title}</h2>
-          {count === 0 && <p>No warnings or errors.</p>}
-          {(["error", "warning"] as const).map(
-            (severity) =>
-              counts[severity] > 0 && (
-                <section
-                  key={severity}
-                  aria-label={severity === "error" ? "Errors" : "Warnings"}
-                >
-                  <h3 {...stylex.props(styles.severity)}>
-                    {severity === "error" ? "Errors" : "Warnings"} (
-                    {counts[severity]})
-                  </h3>
-                  {Array.from(groups[severity], ([type, items]) => (
-                    <DiagnosticGroup key={type} items={items} />
-                  ))}
-                </section>
-              ),
-          )}
-        </Dialog>
+        <DiagnosticDetails title={title} counts={counts} groups={groups} />
       </Popover>
     </DialogTrigger>
+  );
+}
+
+function DiagnosticDetails({
+  title,
+  counts,
+  groups,
+}: {
+  title: string;
+  counts: Record<DiagnosticOccurrence["severity"], number>;
+  groups: Record<
+    DiagnosticOccurrence["severity"],
+    Map<string, DiagnosticOccurrence[]>
+  >;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  // The overlay renders through a portal. Restore focus after its own DOM
+  // update when a live suppression removes the previously focused group.
+  useLayoutEffect(() => {
+    if (document.activeElement === document.body) closeRef.current?.focus();
+  }, [groups]);
+  return (
+    <Dialog aria-label={title} {...stylex.props(styles.dialog)}>
+      <div {...stylex.props(styles.header)}>
+        <h2 {...stylex.props(styles.heading)}>{title}</h2>
+        <Button
+          ref={closeRef}
+          slot="close"
+          aria-label="Close diagnostics"
+          {...stylex.props(styles.trigger)}
+        >
+          <Icon name="close" size={16} />
+        </Button>
+      </div>
+      {counts.error + counts.warning === 0 && <p>No warnings or errors.</p>}
+      {(["error", "warning"] as const).map(
+        (severity) =>
+          counts[severity] > 0 && (
+            <section
+              key={severity}
+              aria-label={severity === "error" ? "Errors" : "Warnings"}
+            >
+              <h3 {...stylex.props(styles.severity)}>
+                {severity === "error" ? "Errors" : "Warnings"} (
+                {counts[severity]})
+              </h3>
+              {Array.from(groups[severity], ([type, items]) => (
+                <DiagnosticGroup key={type} items={items} />
+              ))}
+            </section>
+          ),
+      )}
+    </Dialog>
   );
 }
