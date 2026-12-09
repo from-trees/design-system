@@ -258,3 +258,11 @@ Table filters carry `{operator, value}` conditions. Operators are `eq`, `contain
 Use `NavigableSidePanel` when a record detail opens a related record or editor inside the same panel. Supply a stable `pageKey` for the current view and use `back={{ label, onPress }}` on child views. Give Back a destination label such as “Back to project.” On a view change, the new view slides in briefly, the body starts at the top, and focus moves to the heading. Set `depth` for panels with more than two levels so the animation reverses when returning to a shallower view. By default, a view with Back is one level below the root. Reduced-motion preferences skip the slide. Closing returns focus to the opener.
 
 The app owns the view history and draft state. Wire Back and Cancel to the previous view, discarding the draft when appropriate. Save should return to the same previous view after persistence succeeds. Keep the child view open and show local feedback when saving fails. Use the standard close behavior to dismiss the entire panel.
+
+## Searchable object selector
+
+Use `SearchableObjectSelector` for a single choice from an object or material library. Pass unique IDs, labels, and an optional thumbnail URL or decorative preview. The selected ID stays under application control. Within a `ParameterRow`, the trigger inherits its label, help, and error; standalone selectors require a label.
+
+The selector searches the primary label, secondary label, metadata, and the scalar values supplied in `searchValues`. Include hidden tags, SKUs, or manufacturer names there. Terms are case- and accent-insensitive and may match across different fields. Pass special choices such as Built-in, None, and Default in `specialOptions` to keep them available while searching. Include any saved choice the user must still see even if it no longer appears in the library. The caller owns eligibility and persistence.
+
+The list virtualizes large collections and uses lazy images with a fallback. Opening the picker focuses the search field. Arrow keys move through choices, Enter selects, and Escape closes the popup without applying the search. See **Searchable object selector** in the catalog for fixture and material examples.

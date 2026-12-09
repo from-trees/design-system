@@ -3,6 +3,11 @@ export { Icon, type IconName } from "./Icon";
 export { Button, IconButton, type ButtonProps } from "./Button";
 export { MenuButton, ActionGroup, type Action } from "./MenuButton";
 export { TextInput, TextArea, Select, Switch } from "./Field";
+export {
+  SearchableObjectSelector,
+  type SearchableObjectOption,
+  type SearchableObjectSelectorProps,
+} from "./SearchableObjectSelector";
 export { Panel, Section } from "./Panel";
 export {
   Dialog,
