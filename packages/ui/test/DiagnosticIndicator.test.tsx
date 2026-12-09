@@ -65,6 +65,7 @@ it("scopes and filters before counting, groups by severity and type, and support
   rerender(view(occurrences.map((item) => ({ ...item, suppressed: true }))));
   expect(within(dialog).getByText("No warnings or errors.")).toBeVisible();
   expect(within(dialog).queryByRole("listitem")).toBeNull();
+  expect(within(dialog).getByRole("button", { name: "Close diagnostics" })).toHaveFocus();
   await user.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   await waitFor(() =>
