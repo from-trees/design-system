@@ -1,3 +1,4 @@
+import { SearchableObjectSelectorDemo } from "./SearchableObjectSelectorDemo";
 import { DiagnosticsExample } from "./DiagnosticsExample";
 import { CustomerNotePrototype } from "./CustomerNotePrototype";
 import { ObstructionMenuExample } from "./ObstructionMenuExample";
@@ -1104,6 +1105,8 @@ export function Demo({ page, state }: { page: PageId; state: ExampleState }) {
       return <WorkspaceNavigationPrototype />;
     case "tables":
       return <TablesDemo state={state} />;
+    case "searchable-object-selector":
+      return <SearchableObjectSelectorDemo />;
     case "swatches":
       return <SwatchesDemo />;
     case "toolbars":

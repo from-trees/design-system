@@ -9,6 +9,7 @@ export type PageId =
   | "menus"
   | "fields"
   | "swatches"
+  | "searchable-object-selector"
   | "help"
   | "parameters"
   | "panels"
@@ -97,6 +98,14 @@ export const pages: {
     group: "Components",
     description:
       "Choose by appearance. Compact parameter fields open labeled visual grids for materials, colors, profiles and configurations. Applications provide the previews.",
+  },
+  {
+    id: "searchable-object-selector",
+    title: "Searchable object selector",
+    icon: "search",
+    group: "Components",
+    description:
+      "Find fixtures and materials by name, finish, SKU or tag. Choose by thumbnail when a preview is available.",
   },
   {
     id: "help",
@@ -287,6 +296,11 @@ export const behavior: Partial<Record<PageId, string[]>> = {
     "Drawer rows are top to bottom. Defaults and individual overrides have separate identity; inherited values follow array settings and Reset restores inheritance.",
     "Preview finishes never dirty the configuration. Save and Cancel exercise local catalog snapshots; domain geometry and permission enforcement stay app-owned.",
     "Review Room cabinet, Standalone and Read only. Actual app adoption preserves real swatches, sink/library tasks, geometry and saved revisions.",
+  ],
+  "searchable-object-selector": [
+    "Try HB-104 brass to find a faucet by its hidden SKU and visible finish.",
+    "Try WO-118 quartersawn to find white oak by its hidden SKU and tag.",
+    "Arrow keys move through the choices, Enter selects, and Escape closes the selector.",
   ],
   swatches: [
     "The field shows the current preview and label. The popup shows a visual grid with selected and keyboard-focus indicators.",
