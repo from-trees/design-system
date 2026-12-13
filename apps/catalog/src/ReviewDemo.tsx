@@ -504,11 +504,6 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
                 },
               ]}
             />
-            {approved && (
-              <Button onPress={() => change("Awaiting review")}>
-                Cancel batch inclusion and approval
-              </Button>
-            )}
             <MenuButton
               defaultActionId="approve"
               splitStatus={splitStatus}
@@ -541,6 +536,16 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
                         onAction: () => change("Changes requested"),
                       },
                     ]),
+                ...(approved
+                  ? [
+                      {
+                        id: "cancel-approval",
+                        label: "Cancel batch inclusion and approval",
+                        separatorBefore: true,
+                        onAction: () => change("Awaiting review"),
+                      },
+                    ]
+                  : []),
               ]}
             />
           </>

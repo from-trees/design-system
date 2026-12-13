@@ -68,5 +68,12 @@ it.each(["direct", "menu"])(
     } else await user.click(direct);
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(button("Approval saved")).toBeVisible();
+    const name = "Cancel batch inclusion and approval";
+    expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    await user.click(button("Review actions"));
+    await user.click(screen.getByRole("menuitem", { name }));
+    expect(button("Approve & Queue")).toBeEnabled();
+    await user.click(button("Review actions"));
+    expect(screen.queryByRole("menuitem", { name })).not.toBeInTheDocument();
   },
 );
