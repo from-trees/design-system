@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useState, useRef, type ReactNode } from "react";
 import { color } from "./tokens.stylex";
 
 export type SourceLine = {
@@ -46,6 +46,8 @@ const s = stylex.create({
     textAlign: "right",
     paddingInline: 6,
     cursor: "pointer",
+    touchAction: "none",
+    userSelect: "none",
     fontFamily: "monospace",
     fontSize: 12,
     borderWidth: 0,
@@ -85,6 +87,14 @@ export function SourceComparison({
   onSelect: (range: SourceRange) => void;
   afterRow?: (row: SourcePair) => ReactNode;
 }) {
+  // Preview locally so the composer cannot shift rows under an active pointer.
+  const [preview, setPreview] = useState<SourceRange>();
+  const drag = useRef<{ pointer: number; last: number }>();
+  const skipClick = useRef(false);
+  const active = preview ?? selection;
+  function range(side: SourceRange["side"], a: number, b: number) {
+    return { side, start: Math.min(a, b), end: Math.max(a, b) };
+  }
   function cell(pair: SourcePair, side: SourceRange["side"], both = false) {
     const line = pair[side];
     const added = side === "proposed";
@@ -95,9 +105,9 @@ export function SourceComparison({
       const n = pair[key]?.number;
       return (
         n !== undefined &&
-        selection?.side === key &&
-        n >= selection.start &&
-        n <= selection.end
+        active?.side === key &&
+        n >= active.start &&
+        n <= active.end
       );
     });
     function gutter(key: SourceRange["side"]) {
@@ -115,13 +125,59 @@ export function SourceComparison({
             (source.comments ? ", " + source.comments + " comments" : "")
           }
           {...stylex.props(s.gutter, !!source.comments && s.marked)}
-          onClick={() => {
-            const anchor = selection?.side === key ? selection.start : n;
-            onSelect({
-              side: key,
-              start: Math.min(anchor, n),
-              end: Math.max(anchor, n),
-            });
+          data-source-side={key}
+          data-source-line={n}
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return;
+            skipClick.current = false;
+            drag.current = { pointer: e.pointerId, last: n };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const gesture = drag.current;
+            if (!gesture || gesture.pointer !== e.pointerId) return;
+            // Project onto the starting gutter even if the pointer drifts sideways.
+            const rect = e.currentTarget.getBoundingClientRect();
+            const hit = e.currentTarget.ownerDocument.elementFromPoint(
+              rect.left + rect.width / 2,
+              e.clientY,
+            );
+            if (
+              !(hit instanceof HTMLElement) ||
+              hit.dataset.sourceSide !== key ||
+              hit.closest("[data-comparison]") !==
+                e.currentTarget.closest("[data-comparison]")
+            )
+              return;
+            const end = Number(hit.dataset.sourceLine);
+            if (!Number.isInteger(end) || end === gesture.last) return;
+            gesture.last = end;
+            setPreview(range(key, n, end));
+          }}
+          onPointerUp={(e) => {
+            const gesture = drag.current;
+            if (gesture?.pointer !== e.pointerId) return;
+            drag.current = undefined;
+            setPreview(undefined);
+            if (gesture.last !== n) {
+              skipClick.current = true;
+              onSelect(range(key, n, gesture.last));
+            }
+          }}
+          onLostPointerCapture={(e) => {
+            if (drag.current?.pointer === e.pointerId) {
+              drag.current = undefined;
+              setPreview(undefined);
+            }
+          }}
+          onClick={(e) => {
+            if (e.detail && skipClick.current) {
+              skipClick.current = false;
+              return;
+            }
+            onSelect(
+              range(key, selection?.side === key ? selection.start : n, n),
+            );
           }}
         >
           {source.comments ? "●" : ""}
@@ -153,7 +209,7 @@ export function SourceComparison({
     );
   }
   return (
-    <>
+    <div data-comparison="">
       {rows.map((pair) => (
         <Fragment key={pair.original?.number + "-" + pair.proposed?.number}>
           {mode === "split" ? (
@@ -187,6 +243,6 @@ export function SourceComparison({
           )}
         </Fragment>
       ))}
-    </>
+    </div>
   );
 }

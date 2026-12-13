@@ -1,7 +1,17 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { it, expect, vi } from "vitest";
+import { it, expect, vi, beforeEach, afterEach } from "vitest";
 import { SourceComparison, ReviewFiles, DiscussionEntry } from "../src";
+beforeEach(() => {
+  Object.defineProperty(HTMLElement.prototype, "setPointerCapture", {
+    configurable: true,
+    value: vi.fn(),
+  });
+});
+afterEach(() => {
+  Reflect.deleteProperty(HTMLElement.prototype, "setPointerCapture");
+  Reflect.deleteProperty(document, "elementFromPoint");
+});
 it.each(["split", "unified"] as const)(
   "anchors ranges to one side in %s",
   async (mode) => {
@@ -94,3 +104,35 @@ it("distinguishes an agent report from resolution and keeps system events read o
   expect(screen.getByText("<script>bad()</script>")).toBeTruthy();
   expect(screen.queryByText("Edit")).toBeNull();
 });
+it.each(["split", "unified"] as const)(
+  "previews a reverse drag and commits once on release in %s",
+  (mode) => {
+    const select = vi.fn();
+    render(
+      <SourceComparison
+        mode={mode}
+        rows={[1, 2, 3].map((number) => ({
+          proposed: { number, content: "line" },
+        }))}
+        onSelect={select}
+      />,
+    );
+    const start = screen.getByRole("button", { name: "proposed line 3" });
+    const end = screen.getByRole("button", { name: "proposed line 1" });
+    Object.defineProperty(document, "elementFromPoint", {
+      configurable: true,
+      value: () => end,
+    });
+    const event = { pointerId: 5, isPrimary: true, button: 0 };
+    fireEvent.pointerDown(start, event);
+    fireEvent.pointerMove(start, event);
+    expect(select).not.toHaveBeenCalled();
+    fireEvent.pointerUp(start, event);
+    fireEvent.click(start, { detail: 1 });
+    expect(select).toHaveBeenCalledExactlyOnceWith({
+      side: "proposed",
+      start: 1,
+      end: 3,
+    });
+  },
+);

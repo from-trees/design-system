@@ -2,6 +2,7 @@ import { useState, useRef, useLayoutEffect } from "react";
 import * as stylex from "@stylexjs/stylex";
 import {
   Badge,
+  MenuButton,
   DiscussionEntry,
   type DiscussionActor,
   Button,
@@ -17,11 +18,13 @@ import {
 import { color } from "@from-trees/ui/tokens.stylex";
 
 const s = stylex.create({
+  disclosure: { cursor: "pointer", fontWeight: 600, paddingBlock: 10 },
+  history: { textAlign: "left", width: "100%", fontSize: 13, borderSpacing: 8 },
   stack: {
     gridTemplateColumns: "minmax(0,1fr)",
     display: "grid",
     gap: 16,
-    padding: 20,
+
     overflowWrap: "anywhere",
   },
   bar: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" },
@@ -346,7 +349,34 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
   const [context, expand] = useState(false);
   const [decision, decide] = useState("Awaiting review");
   const [preview, show] = useState(false);
-  const [copy, setCopy] = useState("Copy prompt");
+  const [notice, setNotice] = useState("");
+  const [history, record] = useState([
+    ["Tests passed", "10:08 AM"],
+    ["Revision 2 submitted", "10:05 AM"],
+    ["Diff opened", "9:30 AM"],
+  ]);
+  const approved = decision === "Approved";
+  const requested = decision === "Changes requested";
+  const label = requested
+    ? "Changes Requested"
+    : approved
+      ? "Approval saved"
+      : "Approve & Queue";
+  function change(value: string) {
+    decide(value);
+    setNotice("");
+    show(false);
+    record((events) => [[value, new Date().toLocaleTimeString()], ...events]);
+  }
+  async function copyPrompt() {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setNotice("Codex prompt copied");
+    } catch {
+      show(true);
+      setNotice("Clipboard unavailable. Select the prompt to copy it.");
+    }
+  }
   const next = useRef(5);
   const allocate = () => next.current++;
   const scroll = useRef<HTMLDivElement>(null);
@@ -457,6 +487,63 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
         open={open}
         onClose={() => setOpen(false)}
         title="Diff 42 · Revision 2"
+        footer={
+          <>
+            <MenuButton
+              label="Diff actions"
+              actions={[
+                {
+                  id: "refresh",
+                  label: "Refresh status",
+                  onAction: () => setNotice("Status is current"),
+                },
+                {
+                  id: "preview",
+                  label: preview ? "Hide Codex prompt" : "Preview Codex prompt",
+                  onAction: () => show(!preview),
+                },
+              ]}
+            />
+            {approved && (
+              <Button onPress={() => change("Awaiting review")}>
+                Cancel batch inclusion and approval
+              </Button>
+            )}
+            <MenuButton
+              label={label}
+              text={label}
+              variant="primary"
+              icon={null}
+              actions={[
+                ...(!approved
+                  ? [
+                      {
+                        id: "approve",
+                        label: "Approve & Queue",
+                        disabled: pending.length > 0,
+                        onAction: () => change("Approved"),
+                      },
+                    ]
+                  : []),
+                ...(requested
+                  ? [
+                      {
+                        id: "copy",
+                        label: "Copy Codex Prompt",
+                        onAction: () => void copyPrompt(),
+                      },
+                    ]
+                  : [
+                      {
+                        id: "changes",
+                        label: "Request Changes",
+                        onAction: () => change("Changes requested"),
+                      },
+                    ]),
+              ]}
+            />
+          </>
+        }
         overview={
           <div {...stylex.props(s.stack)}>
             <div {...stylex.props(s.bar)}>
@@ -478,46 +565,18 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
             <div>
               {reviewed.length} of 4 reviewed · {unresolved.length} open ·{" "}
               {pending.length} blocking
+              {pending.length > 0 && (
+                <div {...stylex.props(s.muted)}>
+                  Resolve blocking comments in Code View before approving.
+                </div>
+              )}
             </div>
-            <div {...stylex.props(s.bar)}>
-              <Button
-                variant="primary"
-                isDisabled={!!pending.length}
-                onPress={() => decide("Approved")}
-              >
-                Approve
-              </Button>
-              <Button
-                isDisabled={
-                  !unresolved.length && !discussions.some((d) => !d.resolved)
-                }
-                onPress={() => decide("Changes requested")}
-              >
-                Request changes
-              </Button>
-            </div>
-            <div>
-              <Button
-                onPress={() => {
-                  show(!preview);
-                  setCopy("Copy prompt");
-                }}
-              >
-                {preview ? "Hide prompt" : "Generate Codex prompt"}
-              </Button>
-            </div>
+            {notice && <div role="status">{notice}</div>}
             {preview && (
               <>
                 <pre {...stylex.props(s.preview)}>{prompt}</pre>
-                <Button
-                  onPress={() => {
-                    navigator.clipboard.writeText(prompt).then(
-                      () => setCopy("Copied"),
-                      () => setCopy("Select text to copy"),
-                    );
-                  }}
-                >
-                  {copy}
+                <Button onPress={() => void copyPrompt()}>
+                  Copy Codex Prompt
                 </Button>
               </>
             )}
@@ -568,6 +627,25 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
                 }
               />
             ))}
+            <details>
+              <summary {...stylex.props(s.disclosure)}>History</summary>
+              <table aria-label="Review history" {...stylex.props(s.history)}>
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.map(([event, time], i) => (
+                    <tr key={i}>
+                      <td>{event}</td>
+                      <td>{time}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
             <span {...stylex.props(s.muted)}>
               Catalog example · Changes stay in this tab.
             </span>
@@ -641,8 +719,8 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
             </div>
           </div>
           <div {...stylex.props(s.strip, s.muted)}>
-            Select a line number to comment. Select another on the same side for
-            a range.
+            Select a line number to comment. Drag across numbers or tap two on
+            the same side for a range.
           </div>
         </div>
         <div ref={scroll} hidden={files} {...stylex.props(s.scroll)}>
@@ -667,7 +745,8 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
                       thread={t}
                       allocate={allocate}
                       update={(notes, resolved = t.resolved) => {
-                        if (!resolved && t.blocking) decide("Awaiting review");
+                        if (approved && t.blocking && !resolved && notes.length)
+                          change("Awaiting review");
                         setThreads(
                           threads.flatMap((v) =>
                             v.id !== t.id
@@ -705,6 +784,7 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
               label={"Comment on " + locationOf(selection)}
               cancel={() => select(undefined)}
               save={(body) => {
+                if (approved && blocking) change("Awaiting review");
                 setThreads([
                   ...threads,
                   {
@@ -716,7 +796,7 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
                     notes: [mine(allocate(), body)],
                   },
                 ]);
-                if (blocking) decide("Awaiting review");
+
                 select(undefined);
                 block(false);
               }}

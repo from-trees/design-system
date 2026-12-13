@@ -28,6 +28,11 @@ export type Action = {
 };
 const touch = "@media (pointer: coarse)";
 const styles = stylex.create({
+  primary: {
+    backgroundColor: { default: color.accent, ":hover": color.accentHover },
+    color: color.onAccent,
+    borderColor: "transparent",
+  },
   labeledTrigger: { width: "auto", paddingInline: 10, gap: 6 },
   helpTrigger: { width: "auto", minWidth: metrics.control, paddingInline: 6 },
   triggerContents: { display: "flex", alignItems: "center", gap: 4 },
@@ -103,12 +108,14 @@ const styles = stylex.create({
   group: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" },
 });
 export function MenuButton({
+  variant,
   label = "Actions",
   icon = "more",
   text,
   actions,
   controlGroups = [],
 }: {
+  variant?: "primary" | "secondary";
   label?: string;
   icon?: IconName | null;
   text?: string;
@@ -121,6 +128,7 @@ export function MenuButton({
       aria-label={label}
       {...stylex.props(
         styles.trigger,
+        variant === "primary" && styles.primary,
         !!text && styles.labeledTrigger,
         !text && icon === "help" && styles.helpTrigger,
       )}
