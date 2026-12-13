@@ -8,3 +8,5 @@
 - Run checks appropriate to code changes. Documentation-only changes do not require the component test suite or builds.
 
 - Keep Parameters generic: applications define their schemas, grouping, order, labels, units and bounds in specific reusable app components. Do not add domain parameter presets or canonical parameter keys to the shared UI package.
+
+- Before introducing or changing UI, developers and coding agents must inspect the existing components, catalog and [Panel Composition and Action Hierarchy](docs/conventions.md#panel-composition-and-action-hierarchy). Reuse established layouts and controls. Preserve panel anatomy and action hierarchy, group secondary workflow actions behind familiar disclosures and avoid redundant controls. Explore new interactions in the catalog before application integration. Verify desktop, mobile, touch, keyboard, focus and accessible names. Explain any intentional departure and its rationale in the review.

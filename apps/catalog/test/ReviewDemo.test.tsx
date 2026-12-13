@@ -12,25 +12,27 @@ it("keeps the menu usable during a changes request and requires resolution of bl
     </ThemeProvider>,
   );
   const button = (name: string) => screen.getByRole("button", { name });
-  const approve = () =>
-    screen.getByRole("menuitem", { name: "Approve & Queue" });
   expect(screen.getByText("History").closest("details")).not.toHaveAttribute(
     "open",
   );
-  expect(button("Approve & Queue")).toBeEnabled();
+  expect(button("Approve and queue")).toBeEnabled();
   await user.click(button("Review actions"));
-  expect(approve()).not.toHaveAttribute("aria-disabled", "true");
-  await user.click(screen.getByRole("menuitem", { name: "Request Changes" }));
-  expect(button("Changes Requested")).toBeDisabled();
+  expect(
+    screen.queryByRole("menuitem", { name: "Approve and queue" }),
+  ).toBeNull();
+  expect(
+    screen.getByRole("menuitem", { name: "Copy Codex prompt" }),
+  ).toBeVisible();
+  await user.click(screen.getByRole("menuitem", { name: "Request changes" }));
+  expect(screen.getAllByText("Changes requested").length).toBeGreaterThan(0);
   await user.click(button("Review actions"));
-  await user.click(screen.getByRole("menuitem", { name: "Copy Codex Prompt" }));
+  await user.click(screen.getByRole("menuitem", { name: "Copy Codex prompt" }));
   expect(await navigator.clipboard.readText()).toContain("discount exceeds");
-  await user.click(button("Review actions"));
-  await user.click(approve());
+  await user.click(button("Approve and queue"));
   expect(button("Approval saved")).toBeDisabled();
   await user.click(button("Review actions"));
   expect(
-    screen.getByRole("menuitem", { name: "Request Changes" }),
+    screen.getByRole("menuitem", { name: "Request changes" }),
   ).toBeVisible();
   await user.keyboard("{Escape}");
   await user.click(button("Code View"));
@@ -40,40 +42,34 @@ it("keeps the menu usable during a changes request and requires resolution of bl
   await user.click(code.getByRole("checkbox", { name: "Blocking" }));
   await user.type(code.getByRole("textbox"), "Check this line");
   await user.click(code.getByRole("button", { name: "Save" }));
-  expect(button("Approve & Queue")).toBeDisabled();
+  expect(button("Approve and queue")).toBeDisabled();
   await user.click(button("Review actions"));
-  expect(approve()).toHaveAttribute("aria-disabled", "true");
+  expect(
+    screen.queryByRole("menuitem", { name: "Approve and queue" }),
+  ).toBeNull();
+  await user.click(screen.getByRole("menuitem", { name: "Request changes" }));
+  expect(button("Approve and queue")).toBeDisabled();
+  expect(screen.queryByRole("menu")).toBeNull();
 });
 
-it.each(["direct", "menu"])(
-  "approves through the %s action without approving on disclosure",
-  async (path) => {
-    localStorage.setItem("catalog:review-mode", "split");
-    const user = userEvent.setup();
-    render(
-      <ThemeProvider>
-        <ReviewDemo standalone />
-      </ThemeProvider>,
-    );
-    const button = (name: string) => screen.getByRole("button", { name });
-    const direct = button("Approve & Queue");
-    expect(direct).toBeEnabled();
-    expect(direct).not.toHaveAttribute("aria-haspopup");
-    if (path === "menu") {
-      await user.click(button("Review actions"));
-      expect(direct).toBeInTheDocument();
-      await user.click(
-        screen.getByRole("menuitem", { name: "Approve & Queue" }),
-      );
-    } else await user.click(direct);
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    expect(button("Approval saved")).toBeVisible();
-    const name = "Cancel batch inclusion and approval";
-    expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
-    await user.click(button("Review actions"));
-    await user.click(screen.getByRole("menuitem", { name }));
-    expect(button("Approve & Queue")).toBeEnabled();
-    await user.click(button("Review actions"));
-    expect(screen.queryByRole("menuitem", { name })).not.toBeInTheDocument();
-  },
-);
+it("offers cancellation only in the saved approval menu", async () => {
+  const user = userEvent.setup();
+  render(
+    <ThemeProvider>
+      <ReviewDemo standalone />
+    </ThemeProvider>,
+  );
+  const button = (name: string) => screen.getByRole("button", { name });
+  const direct = button("Approve and queue");
+  expect(direct).not.toHaveAttribute("aria-haspopup");
+  await user.click(direct);
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  expect(button("Approval saved")).toBeDisabled();
+  const name = "Cancel batch inclusion and approval";
+  expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+  await user.click(button("Review actions"));
+  await user.click(screen.getByRole("menuitem", { name }));
+  expect(button("Approve and queue")).toBeEnabled();
+  await user.click(button("Review actions"));
+  expect(screen.queryByRole("menuitem", { name })).not.toBeInTheDocument();
+});

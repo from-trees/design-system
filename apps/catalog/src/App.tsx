@@ -1,3 +1,4 @@
+import { PanelDemo } from "./PanelDemo";
 import { ReviewDemo } from "./ReviewDemo";
 import { EmailDeliveryPrototype } from "./EmailDeliveryPrototype";
 import { EstimateWorkflowPrototype } from "./EstimateWorkflowPrototype";
@@ -67,6 +68,17 @@ export default function App() {
     page === "customer-notes" ||
     page === "estimate-options" ||
     page === "estimate-workflow";
+  if (
+    new URLSearchParams(window.location.search).get("example") ===
+    "panel-actions"
+  )
+    return (
+      <ThemeProvider theme={theme} density={density}>
+        <main {...stylex.props(s.content)}>
+          <PanelDemo />
+        </main>
+      </ThemeProvider>
+    );
   const hasStates = [
     "tables",
     "lists",

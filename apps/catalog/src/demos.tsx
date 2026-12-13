@@ -1,3 +1,4 @@
+import { PanelDemo } from "./PanelDemo";
 import { ReviewDemo } from "./ReviewDemo";
 import { SearchableObjectSelectorDemo } from "./SearchableObjectSelectorDemo";
 import { DiagnosticsExample } from "./DiagnosticsExample";
@@ -1162,6 +1163,7 @@ export function Demo({ page, state }: { page: PageId; state: ExampleState }) {
         <Stack>
           <OverlayDemo />
           <ApprovalWorkflowPrototype />
+          <PanelDemo />
           <ReviewDemo />
         </Stack>
       );
