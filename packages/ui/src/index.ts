@@ -41,7 +41,11 @@ export {
   marginInline,
 } from "./utilities";
 export { List, type ListItem, type ListStatus, type ListProps } from "./List";
-export { DiagnosticIndicator, type DiagnosticOccurrence, type DiagnosticIndicatorProps } from "./DiagnosticIndicator";
+export {
+  DiagnosticIndicator,
+  type DiagnosticOccurrence,
+  type DiagnosticIndicatorProps,
+} from "./DiagnosticIndicator";
 export { InfoTooltip, type InfoTooltipProps } from "./InfoTooltip";
 export type { ParameterControlProps } from "./ParameterContext";
 export {
@@ -110,3 +114,12 @@ export {
   type EmailDraft,
   type SendEmailDialogProps,
 } from "./SendEmailDialog";
+export { ReviewWorkspace } from "./ReviewWorkspace";
+export {
+  SourceComparison,
+  type SourcePair,
+  type SourceRange,
+  type SourceLine,
+} from "./SourceComparison";
+export { ReviewFiles, type ReviewFile } from "./ReviewFiles";
+export { DiscussionEntry, type DiscussionActor } from "./DiscussionEntry";
