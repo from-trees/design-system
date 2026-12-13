@@ -18,6 +18,7 @@ import {
 import { color } from "@from-trees/ui/tokens.stylex";
 
 const s = stylex.create({
+  evidence: { width: "100%", maxWidth: 390, height: "auto" },
   disclosure: { cursor: "pointer", fontWeight: 600, paddingBlock: 10 },
   history: { textAlign: "left", width: "100%", fontSize: 13, borderSpacing: 8 },
   stack: {
@@ -357,11 +358,6 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
   ]);
   const approved = decision === "Approved";
   const requested = decision === "Changes requested";
-  const splitStatus = requested
-    ? "Changes Requested"
-    : approved
-      ? "Approval saved"
-      : undefined;
   function change(value: string) {
     decide(value);
     setNotice("");
@@ -488,67 +484,59 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
         onClose={() => setOpen(false)}
         title="Diff 42 · Revision 2"
         footer={
-          <>
-            <MenuButton
-              label="Diff actions"
-              actions={[
-                {
-                  id: "refresh",
-                  label: "Refresh status",
-                  onAction: () => setNotice("Status is current"),
-                },
-                {
-                  id: "preview",
-                  label: preview ? "Hide Codex prompt" : "Preview Codex prompt",
-                  onAction: () => show(!preview),
-                },
-              ]}
-            />
-            <MenuButton
-              defaultActionId="approve"
-              splitStatus={splitStatus}
-              label="Review actions"
-              variant="primary"
-              icon={null}
-              actions={[
-                ...(!approved
-                  ? [
-                      {
-                        id: "approve",
-                        label: "Approve & Queue",
-                        disabled: pending.length > 0,
-                        onAction: () => change("Approved"),
-                      },
-                    ]
-                  : []),
-                ...(requested
-                  ? [
-                      {
-                        id: "copy",
-                        label: "Copy Codex Prompt",
-                        onAction: () => void copyPrompt(),
-                      },
-                    ]
-                  : [
-                      {
-                        id: "changes",
-                        label: "Request Changes",
-                        onAction: () => change("Changes requested"),
-                      },
-                    ]),
-                ...(approved
-                  ? [
-                      {
-                        id: "cancel-approval",
-                        label: "Cancel batch inclusion and approval",
-                        separatorBefore: true,
-                        onAction: () => change("Awaiting review"),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          </>
+          <MenuButton
+            defaultActionId="approve"
+            splitStatus={approved ? "Approval saved" : undefined}
+            label="Review actions"
+            variant="primary"
+            actions={[
+              ...(!approved
+                ? [
+                    {
+                      id: "approve",
+                      label: "Approve and queue",
+                      disabled: pending.length > 0,
+                      onAction: () => change("Approved"),
+                    },
+                  ]
+                : []),
+              ...(!requested
+                ? [
+                    {
+                      id: "changes",
+                      label: "Request changes",
+                      onAction: () => change("Changes requested"),
+                    },
+                  ]
+                : []),
+              {
+                id: "copy",
+                label: "Copy Codex prompt",
+                onAction: () => void copyPrompt(),
+              },
+              {
+                id: "preview",
+                label: preview ? "Hide Codex prompt" : "Preview Codex prompt",
+                onAction: () => show(!preview),
+              },
+              {
+                id: "refresh",
+                label: "Refresh status",
+                onAction: () => setNotice("Status is current"),
+              },
+              ...(approved
+                ? [
+                    {
+                      id: "cancel-approval",
+                      label: "Cancel batch inclusion and approval",
+                      separatorBefore: true,
+                      destructive: true,
+                      onAction: () => change("Awaiting review"),
+                    },
+                  ]
+                : []),
+            ]}
+          />
         }
         overview={
           <div {...stylex.props(s.stack)}>
@@ -577,15 +565,22 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
                 </div>
               )}
             </div>
+            <details>
+              <summary {...stylex.props(s.disclosure)}>
+                Tests and screenshot
+              </summary>
+              <p>
+                Revision 2 · Pricing tests passed for fixed discounts and
+                existing orders.
+              </p>
+              <img
+                {...stylex.props(s.evidence)}
+                src="/review-unified.png"
+                alt="Mobile unified comparison showing the new discount argument and subtotal calculation"
+              />
+            </details>
             {notice && <div role="status">{notice}</div>}
-            {preview && (
-              <>
-                <pre {...stylex.props(s.preview)}>{prompt}</pre>
-                <Button onPress={() => void copyPrompt()}>
-                  Copy Codex Prompt
-                </Button>
-              </>
-            )}
+            {preview && <pre {...stylex.props(s.preview)}>{prompt}</pre>}
             <div {...stylex.props(s.bar, s.between)}>
               <strong>Discussion</strong>
               <Button onPress={() => write(true)}>Comment</Button>

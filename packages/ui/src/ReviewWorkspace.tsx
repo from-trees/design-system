@@ -15,7 +15,7 @@ const s = stylex.create({
     width: "100%",
   },
   overview: (width: number) => ({
-    width: { default: width + "%", [phone]: "100%" },
+    width: { default: `max(300px, ${width}%)`, [phone]: "100%" },
     flexShrink: 0,
     display: { default: "flex", [phone]: "none" },
   }),

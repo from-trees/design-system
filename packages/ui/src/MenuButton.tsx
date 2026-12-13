@@ -122,6 +122,8 @@ const styles = stylex.create({
 export function MenuButton({
   defaultActionId,
   splitStatus,
+  busy = false,
+  isDisabled = false,
   variant,
   label = "Actions",
   icon = "more",
@@ -129,10 +131,12 @@ export function MenuButton({
   actions,
   controlGroups = [],
 }: {
-  /** Show a separate direct action while keeping it in the menu. */
+  /** Show this action directly and reserve the menu for alternatives. */
   defaultActionId?: string;
   /** Replace only the direct action with a disabled status, keeping the menu active. */
   splitStatus?: string;
+  busy?: boolean;
+  isDisabled?: boolean;
   variant?: "primary" | "secondary";
   label?: string;
   icon?: IconName | null;
@@ -144,10 +148,17 @@ export function MenuButton({
   const direct = splitStatus
     ? { label: splitStatus, disabled: true, onAction: undefined }
     : actions.find((action) => action.id === defaultActionId);
+  const locked = busy || isDisabled;
+  const alternatives =
+    direct && !splitStatus
+      ? actions.filter((a) => a.id !== defaultActionId)
+      : actions;
   const trigger = (
     <AriaButton
       aria-label={label}
+      isDisabled={locked}
       {...stylex.props(
+        locked && styles.unavailable,
         styles.trigger,
         variant === "primary" && styles.primary,
         !!direct && styles.disclosure,
@@ -182,13 +193,13 @@ export function MenuButton({
                 aria-label={`${label} actions`}
                 {...stylex.props(layout.stack, gap.none)}
               >
-                {actions.map((action) => (
+                {alternatives.map((action) => (
                   <Fragment key={action.id}>
                     {action.separatorBefore && (
                       <Separator {...stylex.props(styles.separator)} />
                     )}
                     <AriaButton
-                      isDisabled={action.disabled}
+                      isDisabled={locked || action.disabled}
                       onPress={() => {
                         close();
                         action.onAction();
@@ -225,10 +236,12 @@ export function MenuButton({
       >
         <Menu
           aria-label={label}
-          disabledKeys={actions.filter((a) => a.disabled).map((a) => a.id)}
+          disabledKeys={alternatives
+            .filter((a) => locked || a.disabled)
+            .map((a) => a.id)}
           {...stylex.props(styles.menu)}
         >
-          {actions.map((action) => (
+          {alternatives.map((action) => (
             <Fragment key={action.id}>
               {action.separatorBefore && (
                 <Separator {...stylex.props(styles.separator)} />
@@ -256,20 +269,37 @@ export function MenuButton({
     </MenuTrigger>
   );
   if (!direct) return menu;
+  if (!alternatives.length && !controlGroups.length)
+    return (
+      <Button
+        variant={variant}
+        busy={busy}
+        isDisabled={locked || direct.disabled}
+        onPress={direct.onAction}
+      >
+        {direct.label}
+      </Button>
+    );
   return (
-    <div {...stylex.props(styles.split)}>
+    <div
+      role="group"
+      aria-label={label}
+      aria-busy={busy || undefined}
+      {...stylex.props(styles.split)}
+    >
       <AriaButton
-        isDisabled={direct.disabled}
+        isDisabled={locked || direct.disabled}
         onPress={direct.onAction}
         {...stylex.props(
           styles.trigger,
           styles.labeledTrigger,
           variant === "primary" && styles.primary,
           styles.defaultAction,
-          direct.disabled && styles.unavailable,
+          (locked || direct.disabled) && styles.unavailable,
         )}
       >
         {direct.label}
+        {busy && <span aria-hidden="true">…</span>}
       </AriaButton>
       {menu}
     </div>

@@ -24,7 +24,7 @@ export type DialogProps = OverlayProps & {
 };
 export type SidePanelProps = OverlayProps & {
   workspace?: { expanded: boolean; render: (panel: ReactNode) => ReactNode };
-  size?: "default" | "workflow" | "wide-workflow";
+  size?: "default" | "workflow" | "wide-workflow" | "fullscreen";
 };
 export type NavigableSidePanelProps = SidePanelProps & {
   pageKey: string;
@@ -299,7 +299,14 @@ function Overlay({
           </div>
         )}
       </header>
-      <div {...stylex.props(styles.body)}>{children}</div>
+      <div
+        role="region"
+        aria-label={`${title} content`}
+        tabIndex={0}
+        {...stylex.props(styles.body)}
+      >
+        {children}
+      </div>
       {footer && <footer {...stylex.props(styles.footer)}>{footer}</footer>}
     </>
   );
@@ -322,7 +329,7 @@ function Overlay({
       <Modal
         {...stylex.props(
           styles.modal,
-          side && styles.drawer,
+          side && !fullScreen && styles.drawer,
           fullScreen && styles.fullscreen,
           workflow && styles.workflow,
           workflowPanel && styles.workflowDrawer,
@@ -362,7 +369,8 @@ export function SidePanel({ size = "default", ...props }: SidePanelProps) {
     <Overlay
       {...props}
       side
-      workflowPanel={size !== "default"}
+      fullScreen={size === "fullscreen"}
+      workflowPanel={size === "workflow" || size === "wide-workflow"}
       wideWorkflowPanel={size === "wide-workflow"}
     />
   );
@@ -379,7 +387,8 @@ export function NavigableSidePanel({
     <Overlay
       {...props}
       side
-      workflowPanel={size !== "default"}
+      fullScreen={size === "fullscreen"}
+      workflowPanel={size === "workflow" || size === "wide-workflow"}
       wideWorkflowPanel={size === "wide-workflow"}
       navigation={{ pageKey, depth, back }}
     />

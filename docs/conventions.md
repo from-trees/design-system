@@ -36,6 +36,53 @@ Use Panel for persistent grouping, Section for progressive disclosure, SidePanel
 
 Overlays provide modal focus containment, restoration and scroll locking through React Aria. The app must guard unsaved edits and cancellation before setting `open=false`. Default outside-click/Escape dismissal is appropriate for inspection, not automatically for every editing workflow. Set `dismissible=false` and provide explicit controls for guarded tasks. Avoid accidental overlay stacking.
 
+## Panel Composition and Action Hierarchy
+
+Keep the work visible as the workflow grows. Start with the existing overlay anatomy. Preserve the header and footer when adding a feature or changing the presentation.
+
+| Region | What belongs here | Example |
+| --- | --- | --- |
+| Header | Title, back navigation, view controls and dismissal | Revision, Code View and Close |
+| Body | Information, editing, evidence and interactions tied to one item | Description, metadata, tests, screenshots, discussion and Reply |
+| Footer | The main decision and related workflow actions | Approve and queue with a Review actions disclosure |
+
+Use `Panel` for inline grouping. For a bounded task, pass `headerActions`, children and `footer` to `SidePanel` or `Dialog`. The overlay owns the dividers, padding, focus containment and scroll region. Keep the body independently scrollable and keyboard reachable. Let the footer wrap on small screens. Use `NavigableSidePanel` for drill-down. Try `workflow`, `wide-workflow` and `fullscreen` on a side panel before adding toolbars. When a companion view needs the whole phone screen, provide a clear return path to the overview and preserve its state.
+
+### Choose the action by scope
+
+- **Primary** — give the most likely next step one prominent, directly accessible button. Avoid two competing primary buttons or requiring a menu to perform the default action.
+- **Secondary** — keep workflow alternatives together in the footer or a consistent header menu. Use a split `MenuButton` for related alternatives, an ordinary labeled menu for independent commands and `ActionGroup` for dynamic collections. Give the trigger a specific accessible name and each item a visible verb. Avoid a second overflow menu beside a split button.
+- **Contextual** — keep Reply, Retry and section disclosure next to the affected content. A contextual menu should also open by keyboard and tap. Avoid repeating Save or Approve under every section.
+- **Destructive** — use explicit language, danger styling and separation. Keep undo or confirmation proportional to the risk. Applications enforce permissions, eligibility and revision checks on every path.
+
+Use the shared spacing scale. Remove duplicate controls and redundant toolbars before shrinking touch targets or adding scroll containers. Collapse optional history and evidence with descriptive summaries. Keep blockers visible.
+
+```tsx
+<SidePanel title="Schedule" open={open} onOpenChange={setOpen}
+  size="workflow" headerActions={viewControl}
+  footer={
+    <MenuButton label="Schedule actions" variant="primary"
+      defaultActionId="save" busy={saving} actions={[
+        { id: "save", label: "Save schedule", disabled: !valid, onAction: save },
+        { id: "draft", label: "Save draft", onAction: saveDraft },
+        { id: "discard", label: "Discard draft", destructive: true,
+          separatorBefore: true, onAction: confirmDiscard },
+      ]} />
+  }>
+  {rooms}
+</SidePanel>
+```
+
+The default action appears once. Without alternatives it becomes a single button. Disable just that action when alternatives remain useful. Set `busy` during submission or `isDisabled` for a locked group. A completed workflow can replace the direct action with `splitStatus` and supply only the remaining commands. Omit unauthorized actions.
+
+### Try the interaction
+
+Run `npm run dev` and open Overlays or `/?example=panel-actions`. Compare all three widths and the loading, disabled, empty and error states. Retry an error. Focus the body and press End, expand a room and check that both edges remain visible. Tab to the chevron, open with Enter, move with arrow keys and press Escape to return focus. Repeat by touch.
+
+In `/?example=code-review`, compare the [expanded desktop](review/panel-actions/desktop-menu.png), [phone overview](review/panel-actions/mobile-menu.png) and [phone code view](review/panel-actions/mobile-code.png). Add a blocking comment and check that feedback stays available while approval is disabled. Resolve it and try the direct action. The catalog simulates decisions in memory.
+
+Run `npm run build` followed by `npm run test:panels` with Chrome installed for the local browser checks. Screenshots go to `output/playwright`. Also verify the actual application's safeguards and assistive technology behavior before release.
+
 ## Review
 
 Shared UI work follows two separate stages. First implement or revise components, tokens, utilities and reusable interaction behavior in this repository, with catalog examples that support exploration and review. Present the relevant states and obtain the user's confirmation of the behavior before implementing adoption in an application. A request to create or explore a shared component is not permission to begin app adoption.
