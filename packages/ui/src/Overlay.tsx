@@ -23,6 +23,7 @@ export type DialogProps = OverlayProps & {
   size?: "default" | "fullscreen" | "workflow";
 };
 export type SidePanelProps = OverlayProps & {
+  workspace?: { expanded: boolean; render: (panel: ReactNode) => ReactNode };
   size?: "default" | "workflow" | "wide-workflow";
 };
 export type NavigableSidePanelProps = SidePanelProps & {
@@ -123,6 +124,11 @@ const styles = stylex.create({
     maxHeight: "inherit",
     outline: "none",
   },
+  expandable: {
+    transitionProperty: "max-width",
+    transitionDuration: { default: "220ms", "@media (prefers-reduced-motion: reduce)": "0s" },
+  },
+  expanded: { maxWidth: "100%" },
   drawerDialog: { height: "100%" },
   page: {
     display: "flex",
@@ -213,7 +219,9 @@ function Overlay({
   workflowPanel = false,
   wideWorkflowPanel = false,
   navigation,
+  workspace,
 }: OverlayProps & {
+  workspace?: SidePanelProps["workspace"];
   side?: boolean;
   fullScreen?: boolean;
   workflow?: boolean;
@@ -319,6 +327,8 @@ function Overlay({
           workflow && styles.workflow,
           workflowPanel && styles.workflowDrawer,
           wideWorkflowPanel && styles.wideWorkflowDrawer,
+          !!workspace && styles.expandable,
+          workspace?.expanded && styles.expanded,
         )}
       >
         <AriaDialog
@@ -332,7 +342,7 @@ function Overlay({
             <div ref={pageRef} key={pageKey} {...stylex.props(styles.page)}>
               {content}
             </div>
-          ) : content}
+          ) : workspace ? workspace.render(content) : content}
         </AriaDialog>
       </Modal>
     </ModalOverlay>

@@ -1,3 +1,4 @@
+import { ReviewDemo } from "./ReviewDemo";
 import { EmailDeliveryPrototype } from "./EmailDeliveryPrototype";
 import { EstimateWorkflowPrototype } from "./EstimateWorkflowPrototype";
 import { EstimateProfitPrototype } from "./EstimateProfitPrototype";
@@ -75,6 +76,14 @@ export default function App() {
     "parameters",
     "panels",
   ].includes(page);
+  if (
+    new URLSearchParams(window.location.search).get("example") === "code-review"
+  )
+    return (
+      <ThemeProvider theme={theme} density={density}>
+        <ReviewDemo standalone />
+      </ThemeProvider>
+    );
   if (
     new URLSearchParams(window.location.search).get("example") ===
     "email-delivery"

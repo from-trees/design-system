@@ -1,3 +1,4 @@
+import { ReviewDemo } from "./ReviewDemo";
 import { SearchableObjectSelectorDemo } from "./SearchableObjectSelectorDemo";
 import { DiagnosticsExample } from "./DiagnosticsExample";
 import { CustomerNotePrototype } from "./CustomerNotePrototype";
@@ -1161,6 +1162,7 @@ export function Demo({ page, state }: { page: PageId; state: ExampleState }) {
         <Stack>
           <OverlayDemo />
           <ApprovalWorkflowPrototype />
+          <ReviewDemo />
         </Stack>
       );
     case "navigable-side-panel":
