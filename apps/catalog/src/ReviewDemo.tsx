@@ -182,7 +182,7 @@ const seed: Thread = {
   start: 6,
   end: 6,
   resolved: false,
-  blocking: true,
+  blocking: false,
   notes: [
     {
       id: 1,
@@ -357,11 +357,11 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
   ]);
   const approved = decision === "Approved";
   const requested = decision === "Changes requested";
-  const label = requested
+  const splitStatus = requested
     ? "Changes Requested"
     : approved
       ? "Approval saved"
-      : "Approve & Queue";
+      : undefined;
   function change(value: string) {
     decide(value);
     setNotice("");
@@ -510,9 +510,9 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
               </Button>
             )}
             <MenuButton
-              defaultActionId={requested || approved ? undefined : "approve"}
-              label={requested || approved ? label : "Review actions"}
-              text={label}
+              defaultActionId="approve"
+              splitStatus={splitStatus}
+              label="Review actions"
               variant="primary"
               icon={null}
               actions={[

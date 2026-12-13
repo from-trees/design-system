@@ -17,20 +17,29 @@ it("keeps the menu usable during a changes request and requires resolution of bl
   expect(screen.getByText("History").closest("details")).not.toHaveAttribute(
     "open",
   );
-  expect(button("Approve & Queue")).toBeDisabled();
+  expect(button("Approve & Queue")).toBeEnabled();
   await user.click(button("Review actions"));
-  expect(approve()).toHaveAttribute("aria-disabled", "true");
+  expect(approve()).not.toHaveAttribute("aria-disabled", "true");
   await user.click(screen.getByRole("menuitem", { name: "Request Changes" }));
-  await user.click(button("Changes Requested"));
+  expect(button("Changes Requested")).toBeDisabled();
+  await user.click(button("Review actions"));
   await user.click(screen.getByRole("menuitem", { name: "Copy Codex Prompt" }));
   expect(await navigator.clipboard.readText()).toContain("discount exceeds");
+  await user.click(button("Review actions"));
+  await user.click(approve());
+  expect(button("Approval saved")).toBeDisabled();
+  await user.click(button("Review actions"));
+  expect(
+    screen.getByRole("menuitem", { name: "Request Changes" }),
+  ).toBeVisible();
+  await user.keyboard("{Escape}");
   await user.click(button("Code View"));
   const code = within(screen.getByRole("region", { name: "Code review" }));
-  await user.click(code.getByRole("button", { name: "Resolve" }));
-  await user.click(button("Changes Requested"));
-  await user.click(approve());
-  expect(button("Approval saved")).toBeVisible();
-  await user.click(code.getByRole("button", { name: "Reopen" }));
+  code.getByRole("button", { name: "proposed line 2" }).focus();
+  await user.keyboard("{Enter}");
+  await user.click(code.getByRole("checkbox", { name: "Blocking" }));
+  await user.type(code.getByRole("textbox"), "Check this line");
+  await user.click(code.getByRole("button", { name: "Save" }));
   expect(button("Approve & Queue")).toBeDisabled();
   await user.click(button("Review actions"));
   expect(approve()).toHaveAttribute("aria-disabled", "true");
@@ -47,13 +56,6 @@ it.each(["direct", "menu"])(
       </ThemeProvider>,
     );
     const button = (name: string) => screen.getByRole("button", { name });
-    await user.click(button("Code View"));
-    await user.click(
-      within(screen.getByRole("region", { name: "Code review" })).getByRole(
-        "button",
-        { name: "Resolve" },
-      ),
-    );
     const direct = button("Approve & Queue");
     expect(direct).toBeEnabled();
     expect(direct).not.toHaveAttribute("aria-haspopup");

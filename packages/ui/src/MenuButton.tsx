@@ -121,6 +121,7 @@ const styles = stylex.create({
 });
 export function MenuButton({
   defaultActionId,
+  splitStatus,
   variant,
   label = "Actions",
   icon = "more",
@@ -130,6 +131,8 @@ export function MenuButton({
 }: {
   /** Show a separate direct action while keeping it in the menu. */
   defaultActionId?: string;
+  /** Replace only the direct action with a disabled status, keeping the menu active. */
+  splitStatus?: string;
   variant?: "primary" | "secondary";
   label?: string;
   icon?: IconName | null;
@@ -138,7 +141,9 @@ export function MenuButton({
   controlGroups?: readonly MenuControlGroup[];
 }) {
   const theme = useThemeStyles();
-  const direct = actions.find((action) => action.id === defaultActionId);
+  const direct = splitStatus
+    ? { label: splitStatus, disabled: true, onAction: undefined }
+    : actions.find((action) => action.id === defaultActionId);
   const trigger = (
     <AriaButton
       aria-label={label}
