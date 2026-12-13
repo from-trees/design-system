@@ -17,7 +17,8 @@ it("keeps the menu usable during a changes request and requires resolution of bl
   expect(screen.getByText("History").closest("details")).not.toHaveAttribute(
     "open",
   );
-  await user.click(button("Approve & Queue"));
+  expect(button("Approve & Queue")).toBeDisabled();
+  await user.click(button("Review actions"));
   expect(approve()).toHaveAttribute("aria-disabled", "true");
   await user.click(screen.getByRole("menuitem", { name: "Request Changes" }));
   await user.click(button("Changes Requested"));
@@ -30,6 +31,40 @@ it("keeps the menu usable during a changes request and requires resolution of bl
   await user.click(approve());
   expect(button("Approval saved")).toBeVisible();
   await user.click(code.getByRole("button", { name: "Reopen" }));
-  await user.click(button("Approve & Queue"));
+  expect(button("Approve & Queue")).toBeDisabled();
+  await user.click(button("Review actions"));
   expect(approve()).toHaveAttribute("aria-disabled", "true");
 });
+
+it.each(["direct", "menu"])(
+  "approves through the %s action without approving on disclosure",
+  async (path) => {
+    localStorage.setItem("catalog:review-mode", "split");
+    const user = userEvent.setup();
+    render(
+      <ThemeProvider>
+        <ReviewDemo standalone />
+      </ThemeProvider>,
+    );
+    const button = (name: string) => screen.getByRole("button", { name });
+    await user.click(button("Code View"));
+    await user.click(
+      within(screen.getByRole("region", { name: "Code review" })).getByRole(
+        "button",
+        { name: "Resolve" },
+      ),
+    );
+    const direct = button("Approve & Queue");
+    expect(direct).toBeEnabled();
+    expect(direct).not.toHaveAttribute("aria-haspopup");
+    if (path === "menu") {
+      await user.click(button("Review actions"));
+      expect(direct).toBeInTheDocument();
+      await user.click(
+        screen.getByRole("menuitem", { name: "Approve & Queue" }),
+      );
+    } else await user.click(direct);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(button("Approval saved")).toBeVisible();
+  },
+);

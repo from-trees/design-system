@@ -28,6 +28,18 @@ export type Action = {
 };
 const touch = "@media (pointer: coarse)";
 const styles = stylex.create({
+  split: { display: "inline-flex", alignItems: "stretch" },
+  defaultAction: {
+    borderStartEndRadius: 0,
+    borderEndEndRadius: 0,
+    whiteSpace: "nowrap",
+  },
+  disclosure: {
+    borderStartStartRadius: 0,
+    borderEndStartRadius: 0,
+    borderInlineStartColor: color.border,
+  },
+  unavailable: { opacity: 0.5, cursor: "not-allowed" },
   primary: {
     backgroundColor: { default: color.accent, ":hover": color.accentHover },
     color: color.onAccent,
@@ -108,6 +120,7 @@ const styles = stylex.create({
   group: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" },
 });
 export function MenuButton({
+  defaultActionId,
   variant,
   label = "Actions",
   icon = "more",
@@ -115,6 +128,8 @@ export function MenuButton({
   actions,
   controlGroups = [],
 }: {
+  /** Show a separate direct action while keeping it in the menu. */
+  defaultActionId?: string;
   variant?: "primary" | "secondary";
   label?: string;
   icon?: IconName | null;
@@ -123,20 +138,22 @@ export function MenuButton({
   controlGroups?: readonly MenuControlGroup[];
 }) {
   const theme = useThemeStyles();
+  const direct = actions.find((action) => action.id === defaultActionId);
   const trigger = (
     <AriaButton
       aria-label={label}
       {...stylex.props(
         styles.trigger,
         variant === "primary" && styles.primary,
-        !!text && styles.labeledTrigger,
+        !!direct && styles.disclosure,
+        !direct && !!text && styles.labeledTrigger,
         !text && icon === "help" && styles.helpTrigger,
       )}
     >
       <span title={label} {...stylex.props(styles.triggerContents)}>
-        {icon && <Icon name={icon} size={18} />}
-        {text && <span>{text}</span>}
-        {(text || (icon && icon !== "more")) && (
+        {!direct && icon && <Icon name={icon} size={18} />}
+        {!direct && text && <span>{text}</span>}
+        {(direct || text || (icon && icon !== "more")) && (
           <Icon name="chevronDown" size={12} />
         )}
       </span>
@@ -144,58 +161,56 @@ export function MenuButton({
   );
   // Interactive controls need normal Tab/radio-group navigation, not nested
   // widgets inside ARIA menuitems. Action-only menus keep their existing model.
-  if (controlGroups.length)
-    return (
-      <DialogTrigger>
-        {trigger}
-        <Popover
-          placement="bottom end"
-          offset={6}
-          {...stylex.props(theme, styles.popover, styles.controlsPopover)}
-        >
-          <Dialog aria-label={label} {...stylex.props(styles.controlDialog)}>
-            {({ close }) => (
-              <>
-                <div
-                  role="group"
-                  aria-label={`${label} actions`}
-                  {...stylex.props(layout.stack, gap.none)}
-                >
-                  {actions.map((action) => (
-                    <Fragment key={action.id}>
-                      {action.separatorBefore && (
-                        <Separator {...stylex.props(styles.separator)} />
+  const menu = controlGroups.length ? (
+    <DialogTrigger>
+      {trigger}
+      <Popover
+        placement="bottom end"
+        offset={6}
+        {...stylex.props(theme, styles.popover, styles.controlsPopover)}
+      >
+        <Dialog aria-label={label} {...stylex.props(styles.controlDialog)}>
+          {({ close }) => (
+            <>
+              <div
+                role="group"
+                aria-label={`${label} actions`}
+                {...stylex.props(layout.stack, gap.none)}
+              >
+                {actions.map((action) => (
+                  <Fragment key={action.id}>
+                    {action.separatorBefore && (
+                      <Separator {...stylex.props(styles.separator)} />
+                    )}
+                    <AriaButton
+                      isDisabled={action.disabled}
+                      onPress={() => {
+                        close();
+                        action.onAction();
+                      }}
+                      {...stylex.props(
+                        styles.trigger,
+                        styles.item,
+                        styles.actionButton,
+                        action.destructive && styles.danger,
+                        action.disabled && styles.disabled,
                       )}
-                      <AriaButton
-                        isDisabled={action.disabled}
-                        onPress={() => {
-                          close();
-                          action.onAction();
-                        }}
-                        {...stylex.props(
-                          styles.trigger,
-                          styles.item,
-                          styles.actionButton,
-                          action.destructive && styles.danger,
-                          action.disabled && styles.disabled,
-                        )}
-                      >
-                        {action.icon && <Icon name={action.icon} />}{" "}
-                        {action.label}
-                      </AriaButton>
-                    </Fragment>
-                  ))}
-                </div>
-                {controlGroups.map((group) => (
-                  <MenuControls key={group.id} group={group} />
+                    >
+                      {action.icon && <Icon name={action.icon} />}{" "}
+                      {action.label}
+                    </AriaButton>
+                  </Fragment>
                 ))}
-              </>
-            )}
-          </Dialog>
-        </Popover>
-      </DialogTrigger>
-    );
-  return (
+              </div>
+              {controlGroups.map((group) => (
+                <MenuControls key={group.id} group={group} />
+              ))}
+            </>
+          )}
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
+  ) : (
     <MenuTrigger>
       {trigger}
       <Popover
@@ -234,6 +249,25 @@ export function MenuButton({
         </Menu>
       </Popover>
     </MenuTrigger>
+  );
+  if (!direct) return menu;
+  return (
+    <div {...stylex.props(styles.split)}>
+      <AriaButton
+        isDisabled={direct.disabled}
+        onPress={direct.onAction}
+        {...stylex.props(
+          styles.trigger,
+          styles.labeledTrigger,
+          variant === "primary" && styles.primary,
+          styles.defaultAction,
+          direct.disabled && styles.unavailable,
+        )}
+      >
+        {direct.label}
+      </AriaButton>
+      {menu}
+    </div>
   );
 }
 export function ActionGroup({

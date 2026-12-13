@@ -510,7 +510,8 @@ export function ReviewDemo({ standalone = false }: { standalone?: boolean }) {
               </Button>
             )}
             <MenuButton
-              label={label}
+              defaultActionId={requested || approved ? undefined : "approve"}
+              label={requested || approved ? label : "Review actions"}
               text={label}
               variant="primary"
               icon={null}
