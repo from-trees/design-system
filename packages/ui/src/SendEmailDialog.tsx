@@ -174,6 +174,7 @@ export function SendEmailDialog({
   };
   return (
     <Dialog
+      size="tall"
       title={title}
       description="Review the recipients and message before sending."
       open={open}

@@ -58,12 +58,38 @@ try {
           ) < 1,
       );
       assert.deepEqual(await bounds(), before);
+      if (title === "Send estimate") await capture(`email-bottom-${page.viewportSize().height}`);
       assert.equal(await page.evaluate(() => window.scrollY), 0);
       await body.evaluate((el) => {
         el.scrollTop = 0;
         el.blur();
       });
     }
+    // Check that wrapping recipients only increases the scrollable content.
+    await page.goto(base + "?example=email-delivery");
+    await press("Compose email");
+    const email = get("Send estimate", "dialog");
+    const initialBounds = await email.boundingBox();
+    const cc = get("Cc", "textbox");
+    await cc.fill("designer@example.test, builder@example.test");
+    await cc.press("Enter");
+    const recipients = get("Cc recipients", "list").getByRole("listitem");
+    assert.equal(await recipients.count(), 3);
+    assert(
+      (await recipients.last().boundingBox()).y >
+        (await recipients.first().boundingBox()).y,
+    );
+    await capture("email-wrapped");
+    assert.deepEqual(await email.boundingBox(), initialBounds);
+    await scroll("Send estimate");
+    if (!mobile) {
+      await page.setViewportSize({ width: viewport.width, height: 720 });
+      await capture("email-short");
+      await scroll("Send estimate");
+      await page.setViewportSize(viewport);
+    }
+    await press("Cancel");
+    await email.waitFor({ state: "hidden" });
     await page.goto(base + "?example=panel-actions");
     for (const [size, width] of [
       ["workflow", 640],
