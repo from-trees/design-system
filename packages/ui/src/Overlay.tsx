@@ -20,7 +20,7 @@ export type OverlayProps = {
   dismissible?: boolean;
 };
 export type DialogProps = OverlayProps & {
-  size?: "default" | "fullscreen" | "workflow";
+  size?: "default" | "tall" | "fullscreen" | "workflow";
 };
 export type SidePanelProps = OverlayProps & {
   workspace?: { expanded: boolean; render: (panel: ReactNode) => ReactNode };
@@ -91,6 +91,7 @@ const styles = stylex.create({
     boxShadow: "0 20px 80px #071a2030",
     overflow: "hidden",
   },
+  tall: { height: "min(804px, 100%)" },
   drawer: {
     width: "100%",
     maxWidth: { default: 480, [narrow]: "100%" },
@@ -214,6 +215,7 @@ function Overlay({
   headerActions,
   dismissible = true,
   side = false,
+  tall = false,
   fullScreen = false,
   workflow = false,
   workflowPanel = false,
@@ -223,6 +225,7 @@ function Overlay({
 }: OverlayProps & {
   workspace?: SidePanelProps["workspace"];
   side?: boolean;
+  tall?: boolean;
   fullScreen?: boolean;
   workflow?: boolean;
   workflowPanel?: boolean;
@@ -329,6 +332,7 @@ function Overlay({
       <Modal
         {...stylex.props(
           styles.modal,
+          tall && styles.tall,
           side && !fullScreen && styles.drawer,
           fullScreen && styles.fullscreen,
           workflow && styles.workflow,
@@ -342,7 +346,7 @@ function Overlay({
           aria-describedby={description ? descriptionId : undefined}
           {...stylex.props(
             styles.dialog,
-            (side || fullScreen || workflow) && styles.drawerDialog,
+            (side || tall || fullScreen || workflow) && styles.drawerDialog,
           )}
         >
           {navigation ? (
@@ -359,6 +363,7 @@ export function Dialog({ size = "default", ...props }: DialogProps) {
   return (
     <Overlay
       {...props}
+      tall={size === "tall"}
       fullScreen={size === "fullscreen"}
       workflow={size === "workflow"}
     />
