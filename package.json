@@ -15,6 +15,7 @@
     "lint": "eslint . --max-warnings 0",
     "check": "npm run lint && npm run build && npm run typecheck && npm test && npm run package:check",
     "package:check": "node scripts/check-package.mjs",
+    "test:dialogs": "node scripts/check-dialogs.mjs",
     "test:panels": "node scripts/check-panels.mjs"
   },
   "devDependencies": {

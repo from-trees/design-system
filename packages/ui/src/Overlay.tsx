@@ -1,4 +1,11 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   ModalOverlay,
   Modal,
@@ -31,6 +38,8 @@ export type NavigableSidePanelProps = SidePanelProps & {
   depth?: number;
   back?: { label: string; onPress: () => void };
 };
+const fadeIn = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
+const fadeOut = stylex.keyframes({ from: { opacity: 1 }, to: { opacity: 0 } });
 const slideIn = stylex.keyframes({
   from: { transform: "translateX(100%)" },
   to: { transform: "translateX(0)" },
@@ -55,7 +64,8 @@ const styles = stylex.create({
     inset: 0,
     height: "var(--visual-viewport-height, 100dvh)",
     zIndex: 200,
-    overflow: "hidden",
+    // Unlike hidden, clip cannot scroll the backdrop on focus or scrollIntoView.
+    overflow: "clip",
     backgroundColor: color.overlay,
     display: "flex",
     justifyContent: "center",
@@ -63,7 +73,18 @@ const styles = stylex.create({
     padding: { default: 20, [narrow]: 12 },
     boxSizing: "border-box",
   },
-  scaledViewport: (height: string) => ({ height }),
+  dialogOverlay: {
+    animationName: {
+      default: "none",
+      "@media (prefers-reduced-motion: no-preference)": {
+        ":is([data-entering])": fadeIn,
+        ":is([data-exiting])": fadeOut,
+      },
+    },
+    animationDuration: "140ms",
+    animationTimingFunction: "ease-out",
+  },
+  fixedHeight: (height: string) => ({ height }),
   fullscreenOverlay: { padding: 0 },
   workflowOverlay: {
     padding: { default: 24, [narrow]: 12 },
@@ -80,6 +101,9 @@ const styles = stylex.create({
   },
   drawerOverlay: { justifyContent: "flex-end", padding: 0 },
   modal: {
+    display: "flex",
+    flexDirection: "column",
+    minHeight: 0,
     boxSizing: "border-box",
     width: "min(520px, 100%)",
     maxHeight: "100%",
@@ -89,7 +113,7 @@ const styles = stylex.create({
     borderColor: color.border,
     borderRadius: 12,
     boxShadow: "0 20px 80px #071a2030",
-    overflow: "hidden",
+    overflow: "clip",
   },
   tall: { height: "min(804px, 100%)" },
   drawer: {
@@ -122,15 +146,18 @@ const styles = stylex.create({
     boxSizing: "border-box",
     display: "flex",
     flexDirection: "column",
-    maxHeight: "inherit",
+    minHeight: 0,
     outline: "none",
   },
   expandable: {
     transitionProperty: "max-width",
-    transitionDuration: { default: "220ms", "@media (prefers-reduced-motion: reduce)": "0s" },
+    transitionDuration: {
+      default: "220ms",
+      "@media (prefers-reduced-motion: reduce)": "0s",
+    },
   },
   expanded: { maxWidth: "100%" },
-  drawerDialog: { height: "100%" },
+  fillDialog: { height: "100%" },
   page: {
     display: "flex",
     flexDirection: "column",
@@ -160,7 +187,12 @@ const styles = stylex.create({
     flexShrink: 0,
   },
   heading: { minWidth: 0, overflowWrap: "anywhere" },
-  headerActions: { display: "flex", alignItems: "center", gap: 8, flexShrink: 0 },
+  headerActions: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    flexShrink: 0,
+  },
   back: { marginBottom: 8 },
   title: {
     fontFamily: "inherit",
@@ -179,6 +211,9 @@ const styles = stylex.create({
     marginBottom: 0,
   },
   body: {
+    // Keep absolutely positioned accessible inputs inside the body scrollport.
+    position: "relative",
+    scrollbarGutter: "stable",
     minWidth: 0,
     boxSizing: "border-box",
     padding: { default: metrics.panelPadding, [narrow]: 12 },
@@ -233,6 +268,13 @@ function Overlay({
   navigation?: Pick<NavigableSidePanelProps, "pageKey" | "depth" | "back">;
 }) {
   const theme = useThemeStyles();
+  // React Aria mounts the shell in a portal and retains it through exit.
+  // Measure once per mount, including when the parent stays mounted between opens.
+  const compact = !side && !tall && !fullScreen && !workflow;
+  const [openingHeight, setOpeningHeight] = useState<number>();
+  const measureShell = useCallback((shell: HTMLDivElement | null) => {
+    setOpeningHeight(shell?.getBoundingClientRect().height);
+  }, []);
   const [scaledHeight, setScaledHeight] = useState<number>();
   useLayoutEffect(() => {
     const viewport = window.visualViewport;
@@ -257,10 +299,12 @@ function Overlay({
   useLayoutEffect(() => {
     const previous = previousPage.current;
     if (open && previous && previous.key !== pageKey && pageRef.current) {
-      pageRef.current.dataset.transition = depth < previous.depth ? "back" : "forward";
+      pageRef.current.dataset.transition =
+        depth < previous.depth ? "back" : "forward";
       titleRef.current?.focus({ preventScroll: true });
     }
-    previousPage.current = open && pageKey !== undefined ? { key: pageKey, depth } : undefined;
+    previousPage.current =
+      open && pageKey !== undefined ? { key: pageKey, depth } : undefined;
   }, [open, pageKey, depth]);
 
   const content = (
@@ -269,7 +313,11 @@ function Overlay({
         <div {...stylex.props(styles.heading)}>
           {navigation?.back && (
             <div {...stylex.props(styles.back)}>
-              <Button variant="ghost" icon="previous" onPress={navigation.back.onPress}>
+              <Button
+                variant="ghost"
+                icon="previous"
+                onPress={navigation.back.onPress}
+              >
                 {navigation.back.label}
               </Button>
             </div>
@@ -323,15 +371,20 @@ function Overlay({
       {...stylex.props(
         theme,
         styles.overlay,
+        !side && styles.dialogOverlay,
         side && styles.drawerOverlay,
         fullScreen && styles.fullscreenOverlay,
         workflow && styles.workflowOverlay,
-        scaledHeight !== undefined && styles.scaledViewport(`${scaledHeight}px`),
+        scaledHeight !== undefined && styles.fixedHeight(`${scaledHeight}px`),
       )}
     >
       <Modal
+        ref={compact ? measureShell : undefined}
         {...stylex.props(
           styles.modal,
+          compact &&
+            !!openingHeight &&
+            styles.fixedHeight(`${openingHeight}px`),
           tall && styles.tall,
           side && !fullScreen && styles.drawer,
           fullScreen && styles.fullscreen,
@@ -346,14 +399,18 @@ function Overlay({
           aria-describedby={description ? descriptionId : undefined}
           {...stylex.props(
             styles.dialog,
-            (side || tall || fullScreen || workflow) && styles.drawerDialog,
+            (!compact || !!openingHeight) && styles.fillDialog,
           )}
         >
           {navigation ? (
             <div ref={pageRef} key={pageKey} {...stylex.props(styles.page)}>
               {content}
             </div>
-          ) : workspace ? workspace.render(content) : content}
+          ) : workspace ? (
+            workspace.render(content)
+          ) : (
+            content
+          )}
         </AriaDialog>
       </Modal>
     </ModalOverlay>
