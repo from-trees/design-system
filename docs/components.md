@@ -16,7 +16,7 @@ Import components from `@from-trees/ui`, tokens from `@from-trees/ui/tokens.styl
 | Parameters       | groups, unit                                                          | App-defined schema and order; see below                                                    |
 | Panel            | title, actions, children                                              | Persistent surface with header and body                                              |
 | Section          | title, collapsible, defaultOpen, modified, hasError, children         | Named grouping; optional initial expansion and status hints                          |
-| Dialog           | title, size, description, open, onOpenChange, children, footer, dismissible | Use `tall` for a fixed-height form with a scrolling body and visible actions. |
+| Dialog           | title, size, description, open, onOpenChange, children, footer, dismissible | Default dialogs retain their opening height. Use `tall` or `workflow` for larger tasks or short initial loading states. Put actions in `footer` outside the scroller. |
 | SidePanel        | same as Dialog                                                        | Contextual modal drawer; full width on narrow viewports                              |
 | NavigableSidePanel | SidePanel props, pageKey, back | Multiple views in one side panel with a visible Back button |
 | SegmentedControl | label, value, onChange, options                                       | Radio-group semantics for mutually exclusive modes                                   |

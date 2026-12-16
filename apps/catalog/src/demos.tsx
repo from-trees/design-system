@@ -633,6 +633,73 @@ export function SidebarDemo({
     </Panel>
   );
 }
+function PageSelectionDemo() {
+  const [size, setSize] = useState<"default" | "workflow">("default");
+  const [open, setOpen] = useState(false);
+  function show(size: "default" | "workflow") {
+    setSize(size);
+    setOpen(true);
+  }
+  const [view, setView] = useState("drawing");
+  const [selected, setSelected] = useState<string[]>([]);
+  return (
+    <>
+      <Button onPress={() => show("default")}>Choose pages</Button>
+      <Button onPress={() => show("workflow")}>Choose pages in workflow</Button>
+      <Dialog
+        title="Drawing package"
+        description="Expand a group to choose sheets."
+        size={size}
+        open={open}
+        onOpenChange={setOpen}
+        footer={
+          <Button variant="primary" onPress={() => setOpen(false)}>
+            Done
+          </Button>
+        }
+      >
+        <Stack>
+          {[
+            { group: "Level views", length: 2 },
+            { group: "Elevations", length: 4 },
+            { group: "Section cuts", length: 32 },
+          ].map(({ group, length }) => (
+            <Section key={group} title={group} collapsible>
+              {Array.from({ length }, (_, i) => {
+                const label = group + " · Sheet " + (i + 1);
+                return (
+                  <Switch
+                    key={label}
+                    label={label}
+                    selected={selected.includes(label)}
+                    onChange={(include) =>
+                      setSelected((pages) =>
+                        include
+                          ? [...pages, label]
+                          : pages.filter((page) => page !== label),
+                      )
+                    }
+                  />
+                );
+              })}
+            </Section>
+          ))}
+          <SegmentedControl
+            label="Output"
+            options={[
+              { value: "drawing", label: "Drawing" },
+              { value: "render", label: "Render" },
+              { value: "both", label: "Both" },
+            ]}
+            value={view}
+            onChange={setView}
+          />
+        </Stack>
+      </Dialog>
+    </>
+  );
+}
+
 export function OverlayDemo() {
   const [dialog, setDialog] = useState(false);
   const [help, setHelp] = useState(false);
@@ -648,9 +715,10 @@ export function OverlayDemo() {
         <Button icon="history" onPress={() => setPanel(true)}>
           History & sharing
         </Button>
+        <PageSelectionDemo />
       </div>
       <p {...stylex.props(s.text)}>
-        Open either surface, navigate with Tab, then close with Escape. The
+        Open a dialog or panel, navigate with Tab, then close with Escape. The
         original trigger regains focus.
       </p>
       {message && <Status tone="success">{message}</Status>}
