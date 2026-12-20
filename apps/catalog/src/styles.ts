@@ -285,13 +285,6 @@ export const s = stylex.create({
     marginBottom: "0",
     marginLeft: "0",
   },
-  headingRow: {
-    boxSizing: "border-box",
-    display: "flex",
-    alignItems: "center",
-    gap: 12,
-    flexWrap: "wrap",
-  },
   workspace: {
     boxSizing: "border-box",
     display: "grid",

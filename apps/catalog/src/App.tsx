@@ -220,26 +220,11 @@ export default function App() {
                 ? "Built together. Used everywhere."
                 : current.group}
             </p>
-            <div {...stylex.props(s.headingRow)}>
-              <h1 {...stylex.props(s.pageTitle)}>
-                {page === "overview"
-                  ? "Less noise. More clarity."
-                  : current.title}
-              </h1>
-              <Badge tone="warning">
-                {page === "sidebar" ||
-                page === "designer-toolbars" ||
-                page === "customizer" ||
-                page === "customer-journey" ||
-                page === "customer-notes" ||
-                page === "estimate-options" ||
-                page === "workspace-navigation"
-                  ? "Prototype"
-                  : page === "tables"
-                    ? "Catalog review"
-                    : "Initial release"}
-              </Badge>
-            </div>
+            <h1 {...stylex.props(s.pageTitle)}>
+              {page === "overview"
+                ? "Less noise. More clarity."
+                : current.title}
+            </h1>
             <p {...stylex.props(s.lede)}>{current.description}</p>
             {(page === "workspace-navigation" ||
               page === "estimate-options") && (
@@ -249,7 +234,7 @@ export default function App() {
                 rel="noreferrer"
                 {...stylex.props(s.topLink)}
               >
-                Open full-size exploration <Icon name="external" size={13} />
+                Open full-size example <Icon name="external" size={13} />
               </a>
             )}
             {page === "adoption" ? (
@@ -290,9 +275,9 @@ export default function App() {
                             : page === "customizer"
                               ? "Cabinitron · customizer inspector"
                               : page === "designer-toolbars"
-                                ? "Cabinitron · toolbar prototype"
+                                ? "Cabinitron · toolbar"
                                 : page === "sidebar"
-                                  ? "Cabinitron · sidebar prototype"
+                                  ? "Cabinitron · sidebar"
                                   : page === "workspace-navigation"
                                     ? "Cabinitron · workspace navigation"
                                     : page === "customer-notes"
@@ -351,7 +336,6 @@ export default function App() {
                         behavior[page] ?? [
                           "Shared components stay independent of application data and permissions.",
                           "Keep common controls visible; organize uncommon details into named sections.",
-                          "Use the catalog to inspect behavior before application adoption.",
                         ]
                       ).map((rule) => (
                         <li key={rule}>{rule}</li>
@@ -473,9 +457,7 @@ function Adoption() {
       <section {...stylex.props(s.card, s.prose)}>
         <h2 {...stylex.props(s.heading)}>Install the package</h2>
         <p {...stylex.props(s.text)}>
-          Install the confirmed evaluation tarball. New components stay in
-          catalog review until confirmation and a versioned release. The package
-          installs as @from-trees/ui and includes native React, TypeScript and
+          The @from-trees/ui package includes native React, TypeScript and
           StyleX sources.
         </p>
         <pre {...stylex.props(s.code)}>
@@ -528,8 +510,6 @@ function Adoption() {
         <h2 {...stylex.props(s.heading)}>Next coverage</h2>
         <p {...stylex.props(s.text)}>
           See the repository roadmap for component coverage and adoption status.
-          The Tables example adds the shared list-query contract; review its
-          behavior in the catalog before application adoption.
         </p>
       </section>
       <p {...stylex.props(s.small)}>

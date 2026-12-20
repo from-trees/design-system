@@ -404,7 +404,7 @@ export function EstimateOptionsPrototype({
         layout.stack,
         gap.xl,
       )}
-      aria-label="Customer estimate options prototype"
+      aria-label="Customer estimate options"
     >
       <Status>
         Interactive catalog example · synthetic prices and design previews.
