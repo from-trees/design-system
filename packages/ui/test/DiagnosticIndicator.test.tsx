@@ -95,3 +95,33 @@ it("includes all supplied scopes when scopeId is omitted", async () => {
   );
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
 });
+
+it("runs only the chosen occurrence action and restores trigger focus", async () => {
+  const user = userEvent.setup();
+  const selected: string[] = [];
+  const actions = ["Left", "Right"].map((id) => ({
+    id,
+    label: id,
+    ariaLabel: "Select " + id,
+    onAction: () => selected.push(id),
+  }));
+  render(
+    <ThemeProvider>
+      <DiagnosticIndicator
+        label="Design"
+        occurrences={[{ ...base, actions }, { ...base, id: "2" }]}
+      />
+    </ThemeProvider>,
+  );
+  const trigger = screen.getByRole("button", { name: /Design diagnostics/ });
+  await user.click(trigger);
+  expect(screen.queryByText("Left")).toBeNull();
+  await user.click(screen.getByRole("button", { name: /Mounting/ }));
+  await user.tab();
+  expect(screen.getByRole("button", { name: "Select Left" })).toHaveFocus();
+  await user.tab();
+  await user.keyboard("{Enter}");
+  expect(selected).toEqual(["Right"]);
+  await waitFor(() => expect(trigger).toHaveFocus());
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

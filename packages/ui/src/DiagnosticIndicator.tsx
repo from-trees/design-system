@@ -1,6 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Button, Dialog, DialogTrigger, Popover } from "react-aria-components";
 import * as stylex from "@stylexjs/stylex";
+import { Button as ActionButton } from "./Button";
+import { gap, layout, marginBlock } from "./utilities";
 import { Icon } from "./Icon";
 import { useThemeStyles } from "./theme";
 import { color, space } from "./tokens.stylex";
@@ -13,6 +15,12 @@ export type DiagnosticOccurrence = {
   message: string;
   scopeId: string;
   suppressed?: boolean;
+  actions?: readonly {
+    id: string;
+    label: string;
+    ariaLabel?: string;
+    onAction: () => void;
+  }[];
 };
 
 export type DiagnosticIndicatorProps = {
@@ -113,7 +121,28 @@ function DiagnosticGroup({ items }: { items: DiagnosticOccurrence[] }) {
         <span {...stylex.props(styles.count)}>{items.length}</span>
       </button>
       <ul id={listId} hidden={!open} {...stylex.props(styles.list)}>
-        {open && items.map((item) => <li key={item.id}>{item.message}</li>)}
+        {open &&
+          items.map((item) => (
+            <li key={item.id}>
+              {item.message}
+              {item.actions?.length ? (
+                <div
+                  {...stylex.props(layout.row, layout.wrap, gap.xs, marginBlock.xs)}
+                >
+                  {item.actions.map((action) => (
+                    <ActionButton
+                      key={action.id}
+                      slot="close"
+                      aria-label={action.ariaLabel}
+                      onPress={action.onAction}
+                    >
+                      {action.label}
+                    </ActionButton>
+                  ))}
+                </div>
+              ) : null}
+            </li>
+          ))}
       </ul>
     </>
   );
