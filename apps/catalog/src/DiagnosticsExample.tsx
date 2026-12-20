@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   DiagnosticIndicator,
   Panel,
@@ -41,6 +42,28 @@ const occurrences: DiagnosticOccurrence[] = [
 ];
 
 export function DiagnosticsExample() {
+  const [selection, select] = useState("No cabinets selected.");
+  const overlap: DiagnosticOccurrence = {
+    id: "overlap",
+    scopeId: "design",
+    severity: "warning",
+    type: "overlap",
+    typeLabel: "Overlaps another element",
+    message: "C12 overlaps C14. Both are base cabinets.",
+    actions: [
+      {
+        id: "locate",
+        label: "Locate",
+        ariaLabel: "Locate C12 and C14",
+        onAction: () => select("C12 and C14 highlighted."),
+      },
+      ...["C12", "C14"].map((tag) => ({
+        id: tag,
+        label: "Select " + tag,
+        onAction: () => select(tag + " selected."),
+      })),
+    ],
+  };
   return (
     <>
       <Panel
@@ -54,6 +77,12 @@ export function DiagnosticsExample() {
         }
       >
         Mounting and clearance checks for this cabinet run.
+      </Panel>
+      <Panel
+        title="Design"
+        actions={<DiagnosticIndicator label="Design" occurrences={[overlap]} />}
+      >
+        <span role="status">{selection}</span>
       </Panel>
       <Panel
         title="Finishes"
