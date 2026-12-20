@@ -1141,7 +1141,7 @@ export function DesignerSidebarPrototype() {
       <div {...stylex.props(styles.workbench)}>
         <aside
           ref={inspectorRef}
-          aria-label="Designer sidebar prototype"
+          aria-label="Designer sidebar"
           {...stylex.props(styles.inspector, layout.stack, gap.md)}
         >
           <Select
@@ -1225,7 +1225,7 @@ export function DesignerSidebarPrototype() {
           </Panel>
         </aside>
         <section
-          aria-label="Prototype review controls"
+          aria-label="Sidebar review controls"
           {...stylex.props(styles.controls)}
         >
           <h3 {...stylex.props(styles.title)}>Review controls</h3>
@@ -1263,13 +1263,8 @@ export function DesignerSidebarPrototype() {
             </Select>
           )}
           <p {...stylex.props(styles.note)}>
-            These controls stand in for plan/3D selection. They are outside the
-            proposed application sidebar.
+            Use these controls to select an object in place of the plan or 3D view.
           </p>
-          <Status>
-            Interactive prototype. All edits affect synthetic browser-local
-            state only.
-          </Status>
           <p {...stylex.props(styles.note)}>
             Explore contexts, collapsed sections, shared-style impact, object
             menus and focused tasks. Measurement limits are illustrative.

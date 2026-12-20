@@ -68,7 +68,6 @@ const styles = stylex.create({
   drawing: { width: "100%", maxWidth: 320, height: 220, display: "block" },
   elevationFigure: { margin: 0, fontSize: 13 },
   elevationSheet: { width: "100%", height: 160, display: "block" },
-  caption: { fontSize: 12, color: color.muted, margin: 0 },
   stats: {
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr) auto",
@@ -972,10 +971,6 @@ export function DesignerToolbarPrototype() {
           </Select>
         )}
       </section>
-      <p {...stylex.props(styles.caption)}>
-        Interactive command prototype. Room geometry, authorization, rendering
-        and persistence stay in Cabinitron.
-      </p>
       <SidePanel
         title={task ?? "Task"}
         open={!!task}

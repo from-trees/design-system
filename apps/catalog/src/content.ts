@@ -41,7 +41,7 @@ export const pages: {
     icon: "view",
     group: "Start here",
     description:
-      "A shared language for tools that feel considered. Real components, working interactions, and a clear path from prototype to product.",
+      "Explore the components, layouts and interactions shared across From Trees applications.",
   },
   {
     id: "foundations",
@@ -168,7 +168,7 @@ export const pages: {
     icon: "settings",
     group: "Patterns",
     description:
-      "A complete Cabinitron header and toolbar prototype: project actions, plan tools, viewport navigation, saved views, elevations and cabinet customization.",
+      "Use the Cabinitron header and toolbars to manage projects, navigate the viewport, save views, open elevations and customize cabinets.",
   },
   {
     id: "estimate-workflow",
@@ -232,7 +232,7 @@ export const pages: {
     icon: "settings",
     group: "Patterns",
     description:
-      "A whole-sidebar Cabinitron prototype: common properties first, focused contexts and deliberate disclosure. Review organization and behavior before application adoption.",
+      "The Cabinitron sidebar shows common properties first and reveals more controls as you select objects or switch tasks.",
   },
   {
     id: "patterns",
@@ -240,7 +240,7 @@ export const pages: {
     icon: "history",
     group: "Patterns",
     description:
-      "Review components together before integrating them. These synthetic workflows exercise selection controls, history, sharing and local feedback.",
+      "Try selection controls, history, sharing and feedback together in a workflow.",
   },
   {
     id: "workspace-navigation",
@@ -279,7 +279,6 @@ export const behavior: Partial<Record<PageId, string[]>> = {
     "Closing a record returns to its list with search, filters, sort and pagination intact. Unavailable business/page/record links show an explicit unavailable state; invalid table criteria show a warning rather than silently selecting another record.",
     "Website setup and Brand & embed share Website & branding. Cabinitron subscription billing remains distinct from customer invoices. Customer/contact records and related work share one source of truth in application adoption.",
     "Customer navigation reflects Cabinitron approved main 5b45b169: lifecycle and archive visibility, multiple contacts and billing/project-site addresses, saved document revisions, projects and inquiries. Customer/contact/address links are business-scoped; historical documents do not resolve identity from mutable directory details.",
-    "Approve this exploration before a separate Cabinitron integration. No customer directory, permissions model, financial workflow or settings backend is implemented by this prototype.",
   ],
   "customer-journey": [
     "The shared WorkflowProgress component receives app-defined steps, availability and completion. Navigation never completes approval or payment.",
@@ -318,7 +317,7 @@ export const behavior: Partial<Record<PageId, string[]>> = {
     "One project header replaces duplicated host/document identity. Project actions retain their business-project, anonymous-draft and customer-view eligibility.",
     "Plan/Split/3D use the existing segmented control inside the project header. Elevations opens from its menu in a dialog with shimmer placeholders, errors and retry. The existing save badge sits beside Undo.",
     "Photo capture is a direct icon action. Saved-view selection has one management menu, including render options, first customer view and deletion.",
-    "Customization owns a single Save/Cancel task header, a view/tool/snap command bar and focused part selection. This prototype does not replace the existing advanced editor.",
+    "Customization owns a single Save/Cancel task header, a view/tool/snap command bar and focused part selection.",
     "Review controls exercise save failures, read-only access, drafts and busy photos. All operations use synthetic local state; real geometry and external tasks are not implemented.",
   ],
   sidebar: [
@@ -336,7 +335,7 @@ export const behavior: Partial<Record<PageId, string[]>> = {
     "Numbered pagination includes First, Previous, Next, Last and 10/25/50/100 rows per page. Server totals describe the filtered dataset, not just the visible page.",
     "Text columns may add 48px decorative thumbnails beside their names and metadata. Images shimmer while downloading; loading also covers app-generated artwork. Missing or failed images use an icon. Preview loading never disables the row or changes its accessible name.",
     "Shimmer rows match column structure while loading. Errors, no records and no matches are separate states. Responses echo their normalized query; mismatched results never appear under a new query.",
-    "The catalog simulates a paginated endpoint over synthetic records with delay, failure/retry and request cancellation. Apps own authorization, SQL allowlists, search fields, endpoints, URL state and stale-response protection. Confirm this example before Cabinitron API adoption.",
+    "The catalog simulates a paginated endpoint over synthetic records with delay, failure/retry and request cancellation. Apps own authorization, SQL allowlists, search fields, endpoints, URL state and stale-response protection.",
   ],
   lists: [
     "Title and metadata stay together on the left. A status or menu stays on the right at every width.",
