@@ -1,3 +1,4 @@
+import { PurchasePlanning } from "./PurchasePlanning";
 import { PanelDemo } from "./PanelDemo";
 import { ReviewDemo } from "./ReviewDemo";
 import { EmailDeliveryPrototype } from "./EmailDeliveryPrototype";
@@ -58,6 +59,7 @@ export default function App() {
     document.title = `${current.title} · From Trees design system`;
   }, [current.title]);
   const isComposition =
+    page === "purchase-planning" ||
     page === "workspace-navigation" ||
     page === "overview" ||
     page === "patterns" ||
@@ -76,6 +78,16 @@ export default function App() {
       <ThemeProvider theme={theme} density={density}>
         <main {...stylex.props(s.content)}>
           <PanelDemo />
+        </main>
+      </ThemeProvider>
+    );
+  if (
+    new URLSearchParams(location.search).get("example") === "purchase-planning"
+  )
+    return (
+      <ThemeProvider theme={theme} density={density}>
+        <main {...stylex.props(s.content)}>
+          <PurchasePlanning />
         </main>
       </ThemeProvider>
     );
@@ -226,7 +238,8 @@ export default function App() {
                 : current.title}
             </h1>
             <p {...stylex.props(s.lede)}>{current.description}</p>
-            {(page === "workspace-navigation" ||
+            {(page === "purchase-planning" ||
+              page === "workspace-navigation" ||
               page === "estimate-options") && (
               <a
                 href={`?example=${page}${window.location.hash}`}

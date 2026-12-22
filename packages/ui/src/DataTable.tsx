@@ -80,6 +80,12 @@ export type DataTableProps<T> = {
   page: TablePage<T> | null;
   getRowId: (item: T) => string;
   getRowLabel: (item: T) => string;
+  /** Stable keys persist across pages. The header acts on this page only. */
+  selection?: {
+    keys: ReadonlySet<string>;
+    onChange: (keys: Set<string>) => void;
+    disabled?: (item: T) => boolean;
+  };
   rowActions?: (item: T) => readonly Action[];
   onOpenRow?: (item: T) => void;
   filters?: readonly TableFilter[];
@@ -92,6 +98,7 @@ export type DataTableProps<T> = {
 };
 const narrow = "@container data-table (max-width: 540px)";
 const styles = stylex.create({
+  checkbox: { accentColor: color.accent, width: 18, height: 18 },
   root: {
     containerType: "inline-size",
     containerName: "data-table",
@@ -423,6 +430,7 @@ export function DataTable<T>({
   page,
   getRowId,
   getRowLabel,
+  selection,
   rowActions,
   onOpenRow,
   filters = [],
@@ -436,9 +444,11 @@ export function DataTable<T>({
   if (
     !columns.length ||
     new Set(columns.map((column) => column.id)).size !== columns.length ||
-    columns.some((column) => column.id === "__actions")
+    columns.some((column) => ["__actions", "__select"].includes(column.id))
   )
-    throw new Error("Tables require unique data columns; Actions is reserved.");
+    throw new Error(
+      "Tables require unique data columns; Actions and Select are reserved.",
+    );
   const [search, setSearch] = useState(query.search);
   useEffect(() => setSearch(query.search), [query.search]);
   const matches =
@@ -465,7 +475,20 @@ export function DataTable<T>({
   };
   const rowHeaderId =
     columns.find((column) => column.kind !== "action")?.id ?? columns[0]?.id;
+  const visible = selection
+    ? items.filter((item) => !selection.disabled?.(item)).map(getRowId)
+    : [];
+  const checked = visible.filter((id) => selection?.keys.has(id)).length;
+  function toggle(ids: string[], value: boolean) {
+    if (!selection) return;
+    const next = new Set(selection.keys);
+    for (const id of ids)
+      if (value) next.add(id);
+      else next.delete(id);
+    selection.onChange(next);
+  }
   const allColumns = [
+    ...(selection ? [{ id: "__select", column: null }] : []),
     ...columns.map((column) => ({ id: column.id, column })),
     { id: "__actions", column: null },
   ];
@@ -574,7 +597,10 @@ export function DataTable<T>({
           }
           {...stylex.props(styles.table)}
         >
-          <TableHeader columns={allColumns}>
+          <TableHeader
+            columns={allColumns}
+            dependencies={[selection, items, busy]}
+          >
             {({ id, column }) => (
               <Column
                 id={id}
@@ -584,38 +610,58 @@ export function DataTable<T>({
                   styles.cell,
                   styles.header,
                   column?.sortable && styles.sortable,
-                  column?.kind === "action" && styles.compactAction,
+                  (id === "__select" || column?.kind === "action") &&
+                    styles.compactAction,
                   (column?.kind === "number" || column?.kind === "money") &&
                     styles.numeric,
-                  !column && styles.action,
-                  !column && styles.actionHeader,
+                  id === "__actions" && styles.action,
+                  id === "__actions" && styles.actionHeader,
                 )}
               >
-                {({ sortDirection }) => (
-                  <span {...stylex.props(styles.headerContent)}>
-                    {column?.label ?? "Actions"}
-                    {column?.sortable && (
-                      <span
-                        {...stylex.props(
-                          styles.sort,
-                          !!sortDirection && styles.activeSort,
-                          sortDirection === "descending" && styles.descending,
-                        )}
-                      >
-                        <Icon
-                          name={sortDirection ? "sortAscending" : "height"}
-                          size={14}
-                        />
-                      </span>
-                    )}
-                  </span>
-                )}
+                {({ sortDirection }) =>
+                  id === "__select" ? (
+                    <input
+                      type="checkbox"
+                      onClick={(event) => event.stopPropagation()}
+                      aria-label="Select available rows on this page"
+                      disabled={!visible.length}
+                      checked={checked > 0 && checked === visible.length}
+                      ref={(input) => {
+                        if (input)
+                          input.indeterminate =
+                            checked > 0 && checked < visible.length;
+                      }}
+                      onChange={(event) =>
+                        toggle(visible, event.target.checked)
+                      }
+                      {...stylex.props(styles.checkbox)}
+                    />
+                  ) : (
+                    <span {...stylex.props(styles.headerContent)}>
+                      {column?.label ?? "Actions"}
+                      {column?.sortable && (
+                        <span
+                          {...stylex.props(
+                            styles.sort,
+                            !!sortDirection && styles.activeSort,
+                            sortDirection === "descending" && styles.descending,
+                          )}
+                        >
+                          <Icon
+                            name={sortDirection ? "sortAscending" : "height"}
+                            size={14}
+                          />
+                        </span>
+                      )}
+                    </span>
+                  )
+                }
               </Column>
             )}
           </TableHeader>
           <TableBody
             items={rows}
-            dependencies={[columns, rowActions, busy]}
+            dependencies={[columns, rowActions, busy, selection]}
             renderEmptyState={() => (
               <div {...stylex.props(styles.empty)}>
                 {error
@@ -660,17 +706,30 @@ export function DataTable<T>({
                     {...stylex.props(
                       styles.cell,
                       id === rowHeaderId && styles.primary,
-                      column?.kind === "action" && styles.compactAction,
+                      (id === "__select" || column?.kind === "action") &&
+                        styles.compactAction,
                       column?.kind === "text" &&
                         column.fillWidth &&
                         styles.fullWidthCell,
                       (column?.kind === "number" || column?.kind === "money") &&
                         styles.numeric,
                       column?.kind === "date" && styles.date,
-                      !column && styles.action,
+                      id === "__actions" && styles.action,
                     )}
                   >
-                    {row.item === null && column?.kind === "action" ? (
+                    {id === "__select" && row.item !== null ? (
+                      <input
+                        type="checkbox"
+                        onClick={(event) => event.stopPropagation()}
+                        aria-label={"Select " + getRowLabel(row.item)}
+                        disabled={selection?.disabled?.(row.item)}
+                        checked={!!selection?.keys.has(row.id)}
+                        onChange={(event) =>
+                          toggle([row.id], event.target.checked)
+                        }
+                        {...stylex.props(styles.checkbox)}
+                      />
+                    ) : row.item === null && column?.kind === "action" ? (
                       <Shimmer width={24} />
                     ) : row.item === null ? (
                       <div {...stylex.props(styles.illustrated)}>

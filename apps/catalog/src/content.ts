@@ -5,6 +5,7 @@ export type PageId =
   | "foundations"
   | "buttons"
   | "tables"
+  | "purchase-planning"
   | "lists"
   | "menus"
   | "fields"
@@ -144,7 +145,8 @@ export const pages: {
     title: "Navigable side panel",
     icon: "external",
     group: "Components",
-    description: "Open a project from the table, then open a task or deliverable within the same panel.",
+    description:
+      "Open a project from the table, then open a task or deliverable within the same panel.",
   },
   {
     id: "feedback",
@@ -185,6 +187,14 @@ export const pages: {
     group: "Patterns",
     description:
       "One shared email dialog with editable Cc recipients, subject and message for document delivery.",
+  },
+  {
+    id: "purchase-planning",
+    title: "Purchase planning",
+    icon: "receipt",
+    group: "Patterns",
+    description:
+      "Choose suppliers, compare acquisition costs and review draft orders by vendor. Changes stay in this example until you reload.",
   },
   {
     id: "estimate-profit",
@@ -327,6 +337,11 @@ export const behavior: Partial<Record<PageId, string[]>> = {
     "Assigned style changes one object. Shared style editing explicitly identifies how many objects are affected and commits only on Save.",
     "Numeric validation and rounding wait for focus loss. Rules are explained in field help. Dialog and task drafts are discarded when dismissed.",
     "The external review controls represent plan selection. No geometry engine, production constraints, persistence or network mutations are implemented.",
+  ],
+  "purchase-planning": [
+    "Check a row to select it, or open the material for sources and supplier options. The header selects available rows on this page. Filtering preserves checks.",
+    "The summary covers the project. A missing price leaves a partial subtotal. Review covers selected lines only. Drafts reserve quantity without sending anything.",
+    "Use the scenario picker to explore unpriced hardware and a blocked glue-up. This example uses synthetic data.",
   ],
   tables: [
     "Search applies on Enter or the search icon. The contract supports eq, contains, in and noteq per field. Initially Status uses in and every other field uses eq; single-operator fields hide the picker. Status opens with multi-selection: selected statuses match with OR; different fields combine with AND. Applying filters resets page one.",
