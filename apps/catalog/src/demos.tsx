@@ -1,3 +1,4 @@
+import { PurchasePlanning } from "./PurchasePlanning";
 import { PanelDemo } from "./PanelDemo";
 import { ReviewDemo } from "./ReviewDemo";
 import { SearchableObjectSelectorDemo } from "./SearchableObjectSelectorDemo";
@@ -1173,6 +1174,8 @@ export function Demo({ page, state }: { page: PageId; state: ExampleState }) {
       return <EmailDeliveryPrototype />;
     case "workspace-navigation":
       return <WorkspaceNavigationPrototype />;
+    case "purchase-planning":
+      return <PurchasePlanning />;
     case "tables":
       return <TablesDemo state={state} />;
     case "searchable-object-selector":
