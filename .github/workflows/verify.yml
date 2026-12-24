@@ -27,8 +27,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Set stable version for this main commit
-        if: github.event_name != 'pull_request'
+      - name: Derive DateVer for the checked-out commit
         run: node scripts/prepare-ui-release.mjs
       - id: check
         run: npm run check

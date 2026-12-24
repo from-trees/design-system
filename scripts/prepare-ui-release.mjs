@@ -1,46 +1,66 @@
-// Run on a full main checkout before the first pack. Only the CI checkout changes.
+// Run on a full checkout before the first pack. Only the CI checkout changes.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 
-export function releaseVersion(base, distance) {
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(base))
-    throw new Error("Expected a stable UI version");
-  const [major, minor, patch] = base.split(".").map(Number);
-  if (
-    ![major, minor, patch + distance].every(Number.isSafeInteger) ||
-    distance < 0
-  )
-    throw new Error("Invalid release version or commit distance");
-  return [major, minor, patch + distance].join(".");
+// npm needs three unpadded numeric fields. Encode January 5 as 105.
+function datePrefix(date) {
+  return `${date.getUTCFullYear()}.${(date.getUTCMonth() + 1) * 100 + date.getUTCDate()}`;
 }
 
-export function prepare() {
+export function assertDateVersion(version) {
+  const [year, monthDay, sequence] = String(version).split(".").map(Number);
+  const date = new Date(
+    Date.UTC(year, Math.floor(monthDay / 100) - 1, monthDay % 100),
+  );
+  if (
+    !/^\d{4}\.[1-9]\d{2,3}\.[1-9]\d*$/.test(version) ||
+    !Number.isSafeInteger(sequence) ||
+    version !== `${datePrefix(date)}.${sequence}`
+  )
+    throw new Error(`Expected a valid stable DateVer, received ${version}`);
+}
+
+export function releaseVersion() {
   if (git("rev-parse", "--is-shallow-repository") !== "false")
     throw new Error("Release versioning requires full history");
 
-  // A new version in source starts a series. The merge that introduces this
-  // workflow starts the first series even if the manifest already existed.
-  const distance = (...filters) => {
-    const start = git("log", "-1", "--first-parent", "--format=%H", ...filters);
-    if (!start) throw new Error("Missing UI release history");
-    return Number(
-      git("rev-list", "--count", "--first-parent", start + "..HEAD"),
-    );
-  };
-  const offset = Math.min(
-    distance("--diff-filter=A", "--", "scripts/prepare-ui-release.mjs"),
-    distance("-G", '^  "version":', "--", "packages/ui/package.json"),
+  // Count only main's first-parent commits since automation began. %ct is
+  // committer time, independent of author date, runner timezone and retry time.
+  const start = git(
+    "log",
+    "-1",
+    "--first-parent",
+    "--diff-filter=A",
+    "--format=%H",
+    "--",
+    "scripts/prepare-ui-release.mjs",
   );
-  const read = (file) => JSON.parse(readFileSync(file, "utf8"));
-  const base = read("packages/ui/package.json").version;
-  const version = releaseVersion(base, offset);
+  if (!start) throw new Error("Missing UI release history");
+  const history = git(
+    "log",
+    "--first-parent",
+    "--format=%ct",
+    start + "..HEAD",
+  );
+  const times = history ? history.split("\n") : [];
+  times.push(git("show", "-s", "--format=%ct", start));
+  const days = times.map((seconds) =>
+    datePrefix(new Date(Number(seconds) * 1000)),
+  );
+  const today = days[0];
+  const version = `${today}.${days.filter((day) => day === today).length}`;
+  assertDateVersion(version);
+  return version;
+}
+
+function prepare() {
+  const version = releaseVersion();
   for (const path of ["", "apps/catalog/", "packages/ui/"]) {
     const file = path + "package.json";
-    const pkg = read(file);
-    if (pkg.version !== base) throw new Error("Mismatched version in " + file);
+    const pkg = JSON.parse(readFileSync(file, "utf8"));
     pkg.version = version;
     if (path === "apps/catalog/") pkg.dependencies["@from-trees/ui"] = version;
     writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");

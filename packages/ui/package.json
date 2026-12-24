@@ -1,6 +1,6 @@
 {
   "name": "@from-trees/ui",
-  "version": "0.19.0",
+  "version": "0.0.0-dev",
   "description": "Shared React and StyleX components for From Trees applications",
   "type": "module",
   "license": "UNLICENSED",

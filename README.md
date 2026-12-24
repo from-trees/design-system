@@ -109,11 +109,13 @@ All changes require a PR with screenshots and behavior evidence where relevant. 
 
 Every push to `main`, including the merge enabling this workflow, queues [Release UI package](.github/workflows/package.yml). The read-only verification job runs `npm ci` and `npm run check`. Pull requests run verification only. A separate job with package write access publishes the exact verified archive to GitHub Packages, downloads it again and checks SHA-512. The job summary records the source commit, package version, registry URL and integrity. A catalog deployment or verification artifact alone cannot establish a release.
 
-The first release uses the checked-in version (0.19.0). Each subsequent first-parent commit adds one patch, including documentation-only merges. A merge with several feature commits counts once. A push containing multiple main commits can leave gaps. Version preparation changes only the runner's workspace manifests after the frozen install. It never commits to main or edits installed dependencies.
+Versions use DateVer with three numeric fields. The year comes first, followed by the month times 100 plus the day, then a daily sequence starting at 1. For example, two merges on December 24 produce `2026.1224.1` and `2026.1224.2`. The first merge on January 5 produces `2027.105.1`. This keeps calendar order without leading zeroes.
 
-For a new minor or major version, update the root, UI and catalog versions, the catalog dependency and lockfile together. Choose a stable version above the latest release. The next merge starts that series at the new base. The catalog uses the same calculation when it builds.
+The date comes from the Git committer timestamp in UTC. Count first-parent commits on that date starting with the merge that enables releases. Feature branch commits do not add to the count. A retry keeps its original version even after midnight. Skipped builds or a push containing multiple main commits can leave gaps.
 
-Retry a failed run on the same commit or dispatch the workflow on main. Matching registry bytes make a retry a verification-only operation. A different archive at the same version, a registry error or an attempted downgrade fails the run. Investigate a collision and advance the checked-in version as necessary. Never replace a published version.
+No manual version bumps are needed. The checked-in workspace versions and lockfile use `0.0.0-dev` for local development. After the frozen install, automation sets the root, UI and catalog versions and the catalog's UI dependency in the runner checkout. The catalog and package use the same calculation. PR builds exercise the calculation on the test merge commit. Only main can publish.
+
+Retry a failed run on the same commit or dispatch the workflow on main. Matching registry bytes make a retry a verification-only operation. A different archive at the same version, a registry error or an attempted downgrade fails the run. Investigate any collision before merging a correction. Never replace a published version.
 
 Look for the `verify` PR check in `Verify components`; `Publish catalog` publishes the catalog on matching path changes pushed to `main` or a manual run.
 

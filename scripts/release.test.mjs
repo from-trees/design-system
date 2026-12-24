@@ -11,12 +11,23 @@ import {
 } from "node:fs";
 import { resolve } from "node:path";
 import { release } from "./publish-ui.mjs";
+import { assertDateVersion } from "./prepare-ui-release.mjs";
 
-test("main starts at the manifest version, counts merges once and resets on a version bump", (t) => {
+test("DateVer counts only main merges since activation, repeats deterministically and rolls over at UTC midnight", (t) => {
   mkdirSync("output", { recursive: true });
   const cwd = mkdtempSync("output/release-test-");
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  const git = (...args) => execFileSync("git", args, { cwd, stdio: "pipe" });
+  let date = "2026-12-24T10:00:00-08:00";
+  const git = (...args) =>
+    execFileSync("git", args, {
+      cwd,
+      stdio: "pipe",
+      env: {
+        ...process.env,
+        GIT_COMMITTER_DATE: date,
+        GIT_AUTHOR_DATE: "2020-01-01T00:00:00Z",
+      },
+    });
   const write = (file, data) => writeFileSync(resolve(cwd, file), data);
   function commit(message) {
     git("add", ".");
@@ -27,12 +38,13 @@ test("main starts at the manifest version, counts merges once and resets on a ve
     "apps/catalog/package.json",
     "package.json",
   ];
-  function bump(version) {
+  function initManifests() {
+    const local = "0.0.0-dev";
     for (const path of manifests)
       write(
         path,
         JSON.stringify(
-          { version, dependencies: { "@from-trees/ui": version } },
+          { version: local, dependencies: { "@from-trees/ui": local } },
           null,
           2,
         ) + "\n",
@@ -63,11 +75,15 @@ test("main starts at the manifest version, counts merges once and resets on a ve
   git("config", "commit.gpgsign", "false");
   for (const dir of ["packages/ui", "apps/catalog", "scripts"])
     mkdirSync(resolve(cwd, dir), { recursive: true });
-  bump("0.19.0");
+  initManifests();
   commit("Base");
+  git("switch", "-c", "automation");
   write("scripts/prepare-ui-release.mjs", "// Initial release workflow");
   commit("Enable releases");
-  check("0.19.0");
+  git("switch", "main");
+  git("merge", "--no-ff", "automation", "-m", "Start publishing");
+  check("2026.1224.1");
+
   git("switch", "-c", "feature");
   write("example", "first");
   commit("First");
@@ -75,29 +91,49 @@ test("main starts at the manifest version, counts merges once and resets on a ve
   commit("Second");
   git("switch", "main");
   git("merge", "--no-ff", "feature", "-m", "Merge");
-  check("0.19.1");
-  check("0.19.1");
+  check("2026.1224.2");
+  check("2026.1224.2");
+  date = "2026-12-24T16:00:00-08:00";
   write("docs", "notes");
   commit("Documentation");
-  check("0.19.2");
-  bump("0.20.0");
-  commit("New minor");
-  check("0.20.0");
+  check("2026.1225.1");
+  date = "2027-01-05T02:00:00Z";
+  write("docs", "more notes");
+  commit("New year");
+  check("2027.105.1");
+});
+
+test("publication requires a real calendar date and a positive unpadded sequence", () => {
+  for (const valid of ["2028.229.1", "2027.101.10", "2026.1231.100"])
+    assert.doesNotThrow(() => assertDateVersion(valid));
+  for (const bad of [
+    "0.19.0",
+    "0.0.0-dev",
+    "2026.229.1",
+    "2027.0105.1",
+    "2026.1331.1",
+    "2026.1224.0",
+    "2026.1224.02",
+    "2026.1224.1-rc.1",
+    "2026.1224.1.1",
+  ])
+    assert.throws(() => assertDateVersion(bad), /DateVer/);
 });
 
 const bytes = Buffer.from("checked bytes");
 const expected =
   "sha512-" + createHash("sha512").update(bytes).digest("base64");
-const version = "0.19.0";
+const version = "2026.1224.1";
 const tarball =
-  "https://npm.pkg.github.com/download/@from-trees/ui/0.19.0/test";
+  "https://npm.pkg.github.com/download/@from-trees/ui/2026.1224.1/test";
 const record = { name: "@from-trees/ui", version, dist: { tarball } };
 const pkg = { versions: { [version]: record } };
 
 test("publishes the checked archive, reads it back, then verifies a retry without publishing again", async () => {
   const files = [];
   const io = {
-    metadata: () => (files.length ? pkg : null),
+    metadata: () =>
+      files.length ? pkg : { versions: {}, "dist-tags": { latest: "0.19.0" } },
     publish: (path) => files.push(path),
     download: (url) => {
       assert.equal(url, tarball);
@@ -112,7 +148,22 @@ test("publishes the checked archive, reads it back, then verifies a retry withou
     existing: true,
     tarball,
   });
-  assert.deepEqual(files, ["./output/from-trees-ui-0.19.0.tgz"]);
+  assert.deepEqual(files, ["./output/from-trees-ui-2026.1224.1.tgz"]);
+});
+
+test("supports a first publication with no prior registry entry", async () => {
+  let published = false;
+  const io = {
+    metadata: () => (published ? pkg : null),
+    publish: () => {
+      published = true;
+    },
+    download: () => bytes,
+  };
+  assert.deepEqual(await release(version, expected, bytes, io), {
+    existing: false,
+    tarball,
+  });
 });
 
 test("rejects tampering, version conflicts, stale runs, prereleases and registry errors", async () => {
@@ -129,9 +180,23 @@ test("rejects tampering, version conflicts, stale runs, prereleases and registry
     release(version, expected, bytes, io),
     /Registry bytes differ/,
   );
-  await assert.rejects(release("0.19.0-rc.1", expected, bytes, io), /stable/);
-  io.metadata = () => ({ versions: {}, "dist-tags": { latest: "0.19.10" } });
-  await assert.rejects(release("0.19.9", expected, bytes, io), /backwards/);
+  await assert.rejects(
+    release("2026.1224.1-rc.1", expected, bytes, io),
+    /stable/,
+  );
+  io.metadata = () => ({
+    versions: {},
+    "dist-tags": { latest: "2026.1224.10" },
+  });
+  await assert.rejects(
+    release("2026.1224.9", expected, bytes, io),
+    /backwards/,
+  );
+  io.metadata = () => ({ versions: {}, "dist-tags": { latest: "2027.101.1" } });
+  await assert.rejects(
+    release("2026.1231.12", expected, bytes, io),
+    /backwards/,
+  );
   io.metadata = () => {
     throw new Error("403");
   };

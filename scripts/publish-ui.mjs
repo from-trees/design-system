@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { appendFile, readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { releaseVersion } from "./prepare-ui-release.mjs";
+import { assertDateVersion } from "./prepare-ui-release.mjs";
 
 const registry = "https://npm.pkg.github.com";
 const name = "@from-trees/ui";
@@ -62,7 +62,7 @@ export async function release(
   bytes,
   registryIO = { metadata, publish, download },
 ) {
-  releaseVersion(version, 0);
+  assertDateVersion(version);
   if (integrity(bytes) !== expected)
     throw new Error("Unexpected build archive");
   const pkg = await registryIO.metadata();
@@ -70,9 +70,12 @@ export async function release(
   const existing = !!published;
   if (!existing) {
     const latest = pkg?.["dist-tags"]?.latest;
+    // Allow migration from an earlier numeric release while guarding latest.
+    if (latest && !/^\d+\.\d+\.\d+$/.test(latest))
+      throw new Error("Invalid latest version");
     if (
       latest &&
-      releaseVersion(latest, 0).localeCompare(version, "en", {
+      latest.localeCompare(version, "en", {
         numeric: true,
       }) > 0
     )
@@ -108,7 +111,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     !NODE_AUTH_TOKEN
   )
     throw new Error("UI releases require the main publication job");
-  const version = releaseVersion(UI_VERSION, 0);
+  const version = UI_VERSION;
+  assertDateVersion(version);
   const bytes = await readFile(`./output/from-trees-ui-${version}.tgz`);
   const { existing, tarball } = await release(version, UI_INTEGRITY, bytes);
   const receipt = [
