@@ -8,7 +8,7 @@ Shared UI changes are explored and confirmed here before app implementation begi
 
 For existing confirmed components, begin with the package choice below. If app integration reveals a needed reusable change, return to catalog review first.
 
-- [ ] Choose a tested, versioned package artifact or registry release.
+- [ ] Verify an official stable release against its source revision, archive URL and integrity. Check the public API in the published package. Keep CI test archives out of app dependencies.
 - [ ] Install our React/StyleX peers and configure `fromTreesStylex` in Vite/Vitest. Do not import a library CSS file.
 - [ ] Audit global button/input/select rules and remaining legacy selector interference before migration.
 - [ ] Choose theme and density at an app boundary.

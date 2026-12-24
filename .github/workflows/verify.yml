@@ -1,22 +1,40 @@
 name: Verify components
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
+    outputs:
+      version:
+        value: ${{ jobs.verify.outputs.version }}
+      integrity:
+        value: ${{ jobs.verify.outputs.integrity }}
+
 permissions:
   contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      integrity: ${{ steps.check.outputs.integrity }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - name: Set stable version for this main commit
+        if: github.event_name != 'pull_request'
+        run: node scripts/prepare-ui-release.mjs
+      - id: check
+        run: npm run check
       - uses: actions/upload-artifact@v4
         with:
           name: ui-package
           path: output/*.tgz
+          if-no-files-found: error
+          overwrite: true
