@@ -77,3 +77,25 @@ it("reports the failed attachment on the saved note and retries it without dupli
   expect(note.getByRole("list", { name: "Note attachments" })).toHaveTextContent("finish-options.pdf");
   expect(summary.getAllByRole("article")).toHaveLength(2);
 });
+
+it("moves an unresolved upload to the note header without replaying the partial result", async () => {
+  render(<ThemeProvider><CustomerNotePrototype /></ThemeProvider>);
+  const user = userEvent.setup();
+  const click = (name: string) => user.click(screen.getByRole("button", { name }));
+  await user.click(screen.getByRole("switch", { name: "Simulate an attachment upload failure" }));
+  await click("Cedar Row Studio");
+  await click("Add note");
+  await user.type(screen.getByRole("textbox", { name: "Note body" }), "Send samples.");
+  await click("Use sample PDF");
+  await click("Save note");
+  expect(screen.getByRole("status")).toHaveTextContent("could not be uploaded");
+  expect(screen.queryByRole("button", { name: "Note, 1 warning" })).toBeNull();
+  await click("Close Cedar Row Studio");
+  await click("Cedar Row Studio");
+  expect(screen.queryByRole("status")).toBeNull();
+  await click("Note, 1 warning");
+  await click("Missing attachment, 1 occurrence");
+  await click("Retry attachment");
+  expect(screen.getByRole("list", { name: "Note attachments" })).toHaveTextContent("finish-options.pdf");
+  expect(screen.queryByRole("button", { name: "Note, 1 warning" })).toBeNull();
+});

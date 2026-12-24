@@ -2,10 +2,10 @@ import { useRef, useState, type ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
 import {
   Button,
+  DiagnosticIndicators,
   Dialog,
   InfoTooltip,
   Select,
-  Status,
   TextInput,
   WorkflowProgress,
   type WorkflowStep,
@@ -224,10 +224,10 @@ export function CustomerJourneyPrototype() {
   ];
   return (
     <div {...stylex.props(styles.root, layout.stack, gap.lg)}>
-      <Status>
+      <p>
         Interactive example. No real signature, approval or payment is
         submitted.
-      </Status>
+      </p>
       <div
         ref={frame}
         {...stylex.props(styles.frame, padding.lg, layout.stack, gap.lg)}
@@ -260,15 +260,15 @@ export function CustomerJourneyPrototype() {
           onSelect={go}
         />
         {blocked ? (
-          <Status tone="warning">
+          <p>
             {scenario === "Expired"
               ? "This estimate has expired."
               : "A newer estimate replaces this version."}{" "}
             You can read the saved documents. Contact your cabinetmaker for the
             current estimate before signing or paying.
-          </Status>
+          </p>
         ) : complete ? (
-          <Status tone="success">
+          <p>
             {noDeposit
               ? "Signed. No deposit is required."
               : payment
@@ -276,14 +276,14 @@ export function CustomerJourneyPrototype() {
                 : "Approval complete."}{" "}
             Next: your cabinetmaker confirms your production queue position and
             timing. No queue position or production start is confirmed here.
-          </Status>
+          </p>
         ) : preparing ? (
-          <Status>
+          <p>
             Your cabinetmaker is preparing the agreement. Review the estimate
             and documents; signing becomes available when it is ready.
-          </Status>
+          </p>
         ) : (
-          <p role="status" {...stylex.props(styles.text)}>
+          <p {...stylex.props(styles.text)}>
             {approved
               ? processing
                 ? "Your deposit is processing. You do not need to pay again."
@@ -295,25 +295,44 @@ export function CustomerJourneyPrototype() {
                 : "Start by reviewing the scope, total and included documents."}
           </p>
         )}
-        <h3 ref={heading} tabIndex={-1} {...stylex.props(styles.heading)}>
-          {selected === "review"
-            ? "Review your estimate"
-            : selected === "approval"
-              ? approved
-                ? "Your signed agreement"
-                : "Approve & sign"
-              : selected === "deposit"
-                ? "Your deposit"
-                : selected === "queue"
-                  ? "Production queue"
-                  : selected === "final-design"
-                    ? "Final design confirmation"
-                    : selected === "production"
-                      ? "Production"
-                      : selected === "final-payment"
-                        ? "Final Production Payment Due"
-                        : "Delivery"}
-        </h3>
+        <header {...stylex.props(styles.header)}>
+          <h3 ref={heading} tabIndex={-1} {...stylex.props(styles.heading)}>
+            {selected === "review"
+              ? "Review your estimate"
+              : selected === "approval"
+                ? approved
+                  ? "Your signed agreement"
+                  : "Approve & sign"
+                : selected === "deposit"
+                  ? "Your deposit"
+                  : selected === "queue"
+                    ? "Production queue"
+                    : selected === "final-design"
+                      ? "Final design confirmation"
+                      : selected === "production"
+                        ? "Production"
+                        : selected === "final-payment"
+                          ? "Final Production Payment Due"
+                          : "Delivery"}
+          </h3>
+          {selected === "deposit" && (failed || needsReview) && (
+            <DiagnosticIndicators
+              label="Deposit"
+              occurrences={[
+                {
+                  id: "deposit-payment",
+                  scopeId: "deposit",
+                  type: "payment",
+                  severity: failed ? "error" : "warning",
+                  typeLabel: "Payment status",
+                  message: failed
+                    ? "The last payment failed. No completed deposit has been confirmed."
+                    : "Payment needs review. Contact your cabinetmaker before another payment.",
+                },
+              ]}
+            />
+          )}
+        </header>
         {[
           "queue",
           "final-design",
@@ -333,10 +352,10 @@ export function CustomerJourneyPrototype() {
                       ? "When production is complete, your cabinetmaker will confirm the remaining balance and send the final payment request before delivery. No final payment has been requested in this example."
                       : "Your cabinetmaker will contact you to arrange delivery or installation. This estimate does not currently track delivery automatically."}
             </p>
-            <Status>
+            <p>
               Shop updates for this stage are not connected yet. Contact Sample
               Cabinet Shop for confirmed timing.
-            </Status>
+            </p>
             <Button
               onPress={() => go(approved && payment ? "deposit" : "review")}
             >
@@ -487,27 +506,21 @@ export function CustomerJourneyPrototype() {
                 the project balance is paid.
               </p>
             ) : processing ? (
-              <Status>
+              <p>
                 Your payment is processing. Do not submit another deposit. We
                 will show confirmation after the payment provider confirms it.
-              </Status>
+              </p>
             ) : needsReview ? (
-              <Status tone="warning">
+              <p>
                 Your payment needs review. Contact your cabinetmaker. A new
                 checkout is unavailable while this is unresolved.
-              </Status>
+              </p>
             ) : (
               <>
                 <p {...stylex.props(styles.text)}>
                   Deposit due: $4,000. Remaining balance after the deposit:
                   $8,000. Secure checkout offers card and ACH.
                 </p>
-                {failed && (
-                  <Status tone="danger">
-                    The last payment failed. No completed deposit has been
-                    confirmed. You can try checkout again.
-                  </Status>
-                )}
                 <Button
                   variant="primary"
                   onPress={() => setDocument("Secure checkout handoff")}

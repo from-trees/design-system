@@ -147,6 +147,8 @@ it("resolves a section warning through a focused task and discards canceled cust
   const user = setup();
   await user.selectOptions(selection(), "attention");
   expect(section("Countertop")).toHaveTextContent("Needs attention");
+  await user.click(screen.getByRole("button", { name: "Cabinet needing attention, 1 error" }));
+  await user.click(screen.getByRole("button", { name: "Countertop overhang, 1 occurrence" }));
   await user.click(screen.getByRole("button", { name: "Review countertop" }));
   const overhang = screen.getByRole("textbox", { name: "Overhang" });
   expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();

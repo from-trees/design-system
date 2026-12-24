@@ -23,6 +23,8 @@ for (const path of [
   "src/tokens.stylex.ts",
   "src/utilities.ts",
   "src/Button.tsx",
+  "src/DiagnosticIndicator.tsx",
+  "src/Feedback.tsx",
   "src/SendEmailDialog.tsx",
   "src/List.tsx",
   "src/DataTable.tsx",

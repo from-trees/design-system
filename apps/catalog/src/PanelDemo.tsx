@@ -107,10 +107,10 @@ export function PanelDemo() {
               <Button onPress={() => setState("Ready")}>Retry</Button>
             </>
           ) : state === "Empty" ? (
-            <Status>No rooms have been added.</Status>
+            <p>No rooms have been added.</p>
           ) : (
             <>
-              {disabled && <Status>Read only. Editing is disabled.</Status>}
+              {disabled && <p>Read only. Editing is disabled.</p>}
               {Array.from({ length: 24 }, (_, i) => (
                 <Section
                   key={i}

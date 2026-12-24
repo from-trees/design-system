@@ -406,9 +406,9 @@ export function EstimateOptionsPrototype({
       )}
       aria-label="Customer estimate options"
     >
-      <Status>
+      <p>
         Interactive catalog example · synthetic prices and design previews.
-      </Status>
+      </p>
       <header {...stylex.props(s.header)}>
         <div {...stylex.props(layout.stack, gap.sm)}>
           <p {...stylex.props(s.text)}>
@@ -575,10 +575,10 @@ export function EstimateOptionsPrototype({
                 </p>
               </>
             ) : (
-              <Status>
+              <p>
                 Choose an option in each section to finalize the itemized
                 estimate. Current range: {price}.
-              </Status>
+              </p>
             )}
           </div>
         ) : (

@@ -124,3 +124,20 @@ it("keeps duplicate identities stable and restores a valid selection on undo", a
   await user.selectOptions(select("Part"), "part-6");
   expect(field("Name")).toHaveValue("Door copy");
 });
+
+it("keeps live pocket fit in the part header until width recovers", async () => {
+  const user = setup();
+  await user.selectOptions(select("Inspect"), "Selected part");
+  await user.click(section("Operation"));
+  await user.selectOptions(select("Mechanism"), "Pocket door");
+  const warning = screen.getByRole("button", { name: /, 1 warning$/ });
+  expect(screen.queryByText("Door width exceeds pocket depth.")).toBeNull();
+  await user.click(warning);
+  await user.click(screen.getByRole("button", { name: "Pocket depth, 1 occurrence" }));
+  expect(screen.getByText("Door width exceeds pocket depth.")).toBeVisible();
+  await user.keyboard("{Escape}");
+  await user.clear(field("Width"));
+  await user.type(field("Width"), "22");
+  await user.tab();
+  expect(warning).not.toBeInTheDocument();
+});

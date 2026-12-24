@@ -41,6 +41,7 @@ export function Badge({
     </span>
   );
 }
+/** Live operation feedback only. Put ongoing findings in DiagnosticIndicators. */
 export function Status({
   children,
   tone = "neutral",
@@ -60,7 +61,17 @@ export function Status({
         tone !== "neutral" && styles[tone],
       )}
     >
-      <Icon name={tone === "success" ? "check" : "info"} />
+      <Icon
+        name={
+          tone === "success"
+            ? "check"
+            : tone === "danger"
+              ? "error"
+              : tone === "warning"
+                ? "warning"
+                : "info"
+        }
+      />
       <span>{children}</span>
     </div>
   );

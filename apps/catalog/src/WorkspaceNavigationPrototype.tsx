@@ -13,6 +13,7 @@ import {
   Select,
   ParameterRow,
   Status,
+  DiagnosticIndicators,
   Panel,
   Button,
   List,
@@ -244,10 +245,10 @@ export function WorkspaceNavigationPrototype({
   };
   return (
     <div {...stylex.props(layout.stack, gap.lg, standalone && styles.full)}>
-      <Status>
+      <p>
         Interactive navigation exploration. Records are examples; navigation
         does not save, approve or charge.
-      </Status>
+      </p>
       <Switch
         label="Long content"
         selected={longContent}
@@ -287,26 +288,46 @@ export function WorkspaceNavigationPrototype({
                 ...(tab ? [{ id: tab.id, label: tab.label }] : []),
               ]}
             />
-            <h2 ref={heading} tabIndex={-1} {...stylex.props(styles.heading)}>
-              {route.notFound ? "Destination unavailable" : tab?.label}
-            </h2>
+            <header
+              {...stylex.props(
+                layout.row,
+                layout.wrap,
+                layout.alignCenter,
+                gap.sm,
+              )}
+            >
+              <h2 ref={heading} tabIndex={-1} {...stylex.props(styles.heading)}>
+                {route.notFound ? "Destination unavailable" : tab?.label}
+              </h2>
+              {!route.notFound && tab && route.queryWarning && (
+                <DiagnosticIndicators
+                  label={tab.label}
+                  occurrences={[
+                    {
+                      id: tab.id + "-criteria",
+                      scopeId: tab.id,
+                      severity: "warning",
+                      type: "query",
+                      typeLabel: "Table criteria",
+                      message:
+                        "Invalid table criteria. Showing the default table view.",
+                    },
+                  ]}
+                />
+              )}
+            </header>
             {route.notFound ? (
               <>
-                <Status tone="warning">
+                <p>
                   This link does not identify an available page or record in
                   Sample Cabinet Shop.
-                </Status>
+                </p>
                 <Button onPress={() => go(defaultPath)}>
                   Return to estimates
                 </Button>
               </>
             ) : (
               <>
-                {route.queryWarning && (
-                  <Status tone="warning">
-                    Invalid table criteria. Showing the default table view.
-                  </Status>
-                )}
                 {tab?.id === "directory" && (
                   <Switch
                     label="Include archived customers"

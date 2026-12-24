@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import {
   Badge,
   Button,
+  DiagnosticIndicators,
   IconButton,
   NavigableSidePanel,
   Panel,
@@ -78,6 +79,7 @@ function NoteComposer({ formId, onSave }: {
   const [assignee, setAssignee] = useState("");
   const [files, setFiles] = useState<Attachment[]>([]);
   const [fileError, setFileError] = useState("");
+  const fileErrorId = useId();
   const picker = useRef<HTMLInputElement>(null);
 
   function addFiles(attachments: Attachment[]) {
@@ -136,13 +138,15 @@ function NoteComposer({ formId, onSave }: {
       <div {...stylex.props(layout.stack, gap.sm)}>
         <h3 {...stylex.props(styles.heading)}>Attachments</h3>
         <div {...stylex.props(layout.row, layout.wrap, gap.sm)}>
-          <Button icon="add" onPress={() => picker.current?.click()}>Attach files</Button>
+          <Button icon="add" aria-describedby={fileError ? fileErrorId : undefined} onPress={() => picker.current?.click()}>Attach files</Button>
           <Button variant="ghost" onPress={() => addFiles([sampleFile])} isDisabled={files.some((file) => file.id === sampleFile.id)}>
             Use sample PDF
           </Button>
         </div>
         <input
           ref={picker}
+          aria-invalid={!!fileError}
+          aria-describedby={fileError ? fileErrorId : undefined}
           type="file"
           hidden
           multiple
@@ -158,7 +162,7 @@ function NoteComposer({ formId, onSave }: {
             event.currentTarget.value = "";
           }}
         />
-        {fileError && <Status tone="danger">{fileError}</Status>}
+        {fileError && <p role="alert" id={fileErrorId}>{fileError}</p>}
         <p aria-live="polite" {...stylex.props(styles.muted)}>
           {files.length === 0 ? "No attachments yet." : `${files.length} ${files.length === 1 ? "file" : "files"} attached.`}
         </p>
@@ -180,11 +184,18 @@ function NoteComposer({ formId, onSave }: {
 export function CustomerNotePrototype() {
   const [page, setPage] = useState<"closed" | "summary" | "add-note">("closed");
   const [notes, setNotes] = useState<Note[]>([existingNote]);
-  const [saved, setSaved] = useState<{ followUp: boolean }>();
+  const [saved, setSaved] = useState<{ noteId: number; followUp: boolean }>();
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [failed, setFailed] = useState<{ noteId: number; file: Attachment }[]>([]);
   const formId = useId();
   const composing = page === "add-note";
+  const retry = (entry: typeof failed[number]) => {
+    setNotes(current => current.map(item =>
+      item.id === entry.noteId ? { ...item, files: [...item.files, entry.file] } : item,
+    ));
+    setFailed(current => current.filter(pending => pending !== entry));
+    setSaved(undefined);
+  };
   const returnToSummary = () => setPage("summary");
 
   return (
@@ -202,7 +213,7 @@ export function CustomerNotePrototype() {
       </Panel>
       <NavigableSidePanel
         open={page !== "closed"}
-        onOpenChange={(open) => { if (!open) setPage(composing ? "summary" : "closed"); }}
+        onOpenChange={(open) => { if (!open) { setSaved(undefined); setPage(composing ? "summary" : "closed"); } }}
         title={composing ? "Add note" : customer}
         description={composing ? customer : "Summary"}
         pageKey={page}
@@ -224,12 +235,12 @@ export function CustomerNotePrototype() {
               files: failedFile ? note.files.slice(0, -1) : note.files,
             }, ...current]);
             if (failedFile) setFailed((current) => [...current, { noteId, file: failedFile }]);
-            setSaved({ followUp: Boolean(note.followUp) });
+            setSaved({ noteId, followUp: Boolean(note.followUp) });
             returnToSummary();
           }} />
         ) : (
           <div {...stylex.props(layout.stack, gap.lg)}>
-            {saved && failed.length === 0 && (
+            {saved && !failed.some(entry => entry.noteId === saved.noteId) && (
               <Status tone="success">{saved.followUp ? "Note saved and follow-up scheduled." : "Note saved."}</Status>
             )}
             <div {...stylex.props(styles.toolbar)}>
@@ -241,7 +252,19 @@ export function CustomerNotePrototype() {
             </div>
             {notes.map((note) => (
               <article key={note.id} {...stylex.props(layout.stack, gap.sm, styles.details)}>
-                <h4 {...stylex.props(styles.heading)}>{note.title}</h4>
+                <header {...stylex.props(styles.toolbar)}>
+                  <h4 {...stylex.props(styles.heading)}>{note.title}</h4>
+                  {saved?.noteId !== note.id && (
+                    <DiagnosticIndicators label={note.title} occurrences={failed
+                      .filter(entry => entry.noteId === note.id)
+                      .map(entry => ({
+                        id: note.id + "-" + entry.file.id, scopeId: String(note.id),
+                        severity: "warning", type: "upload", typeLabel: "Missing attachment",
+                        message: entry.file.name + " still needs to be uploaded.",
+                        actions: [{ id: "retry", label: "Retry attachment", onAction: () => retry(entry) }],
+                      }))} />
+                  )}
+                </header>
                 <p {...stylex.props(styles.text, styles.body)}>{note.body}</p>
                 {note.followUp && (
                   <div {...stylex.props(layout.stack, gap.xs)}>
@@ -250,18 +273,11 @@ export function CustomerNotePrototype() {
                     <p {...stylex.props(styles.muted)}>{formatPacificWallTime(note.followUp.due)} · {note.followUp.assignee || "Unassigned"}</p>
                   </div>
                 )}
-                {failed.filter((entry) => entry.noteId === note.id).map((entry) => (
+                {saved?.noteId === note.id && failed.filter((entry) => entry.noteId === note.id).map((entry) => (
                   <div key={entry.file.id} {...stylex.props(layout.stack, gap.sm)}>
                     <Status tone="warning">Note saved. {entry.file.name} could not be uploaded.</Status>
                     <div>
-                      <Button onPress={() => {
-                        setNotes((current) => current.map((item) =>
-                          item.id === entry.noteId
-                            ? { ...item, files: [...item.files, entry.file] }
-                            : item,
-                        ));
-                        setFailed((current) => current.filter((pending) => pending !== entry));
-                      }}>Retry attachment</Button>
+                      <Button onPress={() => retry(entry)}>Retry attachment</Button>
                     </div>
                   </div>
                 ))}

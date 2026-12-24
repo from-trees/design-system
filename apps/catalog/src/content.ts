@@ -1,3 +1,4 @@
+import feedbackSource from "./DiagnosticsExample.tsx?raw";
 import type { IconName } from "@from-trees/ui";
 export type PageId =
   | "workspace-navigation"
@@ -154,7 +155,7 @@ export const pages: {
     icon: "info",
     group: "Components",
     description:
-      "Show what happened beside the task. Distinguish progress, success, warnings and errors without relying on color alone.",
+      "Use Status for the operation happening now. Keep ongoing errors, warnings and information in the nearest owning header.",
   },
   {
     id: "toolbars",
@@ -318,6 +319,7 @@ export const behavior: Partial<Record<PageId, string[]>> = {
     "Keyboard navigation, typeahead, Escape cancellation, disabled choices and modal focus follow accessible select behavior. Catalog artwork is illustrative; applications can supply real material images.",
   ],
   toolbars: [
+    "Use the nearest header’s actions or headerActions slot for DiagnosticIndicators beside Help. Severity counts are disclosures, separate from workflow commands.",
     "CommandBar owns action grouping: at most one direct command plus one menu. Children are input controls, not additional action rows.",
     "WorkspaceHeader supplies one identity and command area. TaskHeader supplies one task title and exactly Cancel/Save; do not duplicate a surrounding overlay header.",
     "Status text has reserved width, truncates visually and retains its full accessible text and native tooltip. Its changing length does not shift commands.",
@@ -405,9 +407,12 @@ export const behavior: Partial<Record<PageId, string[]>> = {
     "Use Back for the previous view and Close to return to the table.",
   ],
   feedback: [
-    "The header indicator counts visible occurrences within its scope. Open it to inspect errors and warnings by type. Expand a type to see its occurrences. Escape closes the disclosure and returns focus to the indicator.",
-    "Errors use alert announcements. Status updates use polite announcements.",
-    "Messages belong beside their action. Badges carry a text label as well as color.",
+    "Status is exclusively for live operation feedback such as preparing, saving, a partial upload or an immediate failure. Replace or clear it on retry, resolution or context change. Never time out a failure.",
+    "Put persistent or computed findings in DiagnosticIndicators in the nearest owning header, including live edits, restored conditions, polling results, stale data and threshold breaches. Never stack persistent banners or repeat a finding in both places.",
+    "An export that just failed gets immediate feedback. A revision that remains ineligible for export gets a header diagnostic. Announce a newly failed refresh once. Keep stale retained data in the header until recovery.",
+    "Keep facts, instructions, empty states and lifecycle labels in ordinary UI. Associate validation with its input. Preserve confirmations, unavailable-page recovery and action gates.",
+    "Pass only authorized findings. Counts exclude other scopes and suppressed occurrences. Open a severity and expand a type to inspect messages or jump to a field, record or report. Escape returns focus to the trigger. DiagnosticIndicator combines all severities and includes zero.",
+    "Ordinary diff CI flags run p95 above five minutes and setup p95 above one minute for each window. Upload two drawings to see a simulated partial result and retry.",
     "Shimmer placeholders match the incoming content. The owning region announces loading; reduced-motion preferences disable animation. Replace placeholders with content or an error and retry.",
   ],
   "customer-notes": [
@@ -492,7 +497,7 @@ const groups: ParameterGroup[] = [
 // <CabinetParameters values={dimensions} onChange={changeDimension} />`,
   panels: `<Panel title="Base cabinet" actions={<MenuButton actions={actions} />}>\n  <Parameters groups={parameterGroups} />\n  <Section title="Appearance" collapsible>\n    <ParameterRow label="Finish">\n      <Select value={finish} onChange={e => setFinish(e.currentTarget.value)}>\n        <option value="oak">Natural oak</option>\n        <option value="paint">Paint</option>\n      </Select>\n    </ParameterRow>\n  </Section>\n  <Section title="Construction" collapsible modified>…</Section>\n</Panel>`,
   overlays: `<SidePanel title="History & sharing" open={open}\n  onOpenChange={setOpen} description={project.name}>\n  <ProjectHistory project={project} />\n</SidePanel>\n\n// Use Dialog for focused forms and confirmations.\n// The application guards unsaved changes before closing.`,
-  feedback: `<Status tone="success">Link copied</Status>\n<Status tone="danger">Unable to save. Try again.</Status>\n<Badge tone="warning">Unsaved</Badge>\n<div role="status" aria-label="Loading preview" aria-busy="true">\n  <Shimmer width="40%" />\n  <Shimmer variant="block" />\n</div>`,
+  feedback: feedbackSource,
 };
 
 // URL handling is application code; the shared components accept normal links.

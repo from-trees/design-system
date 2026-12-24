@@ -24,6 +24,7 @@ import { DesignerSidebarPrototype } from "./DesignerSidebarPrototype";
 import { useState } from "react";
 import * as stylex from "@stylexjs/stylex";
 import {
+  DiagnosticIndicators,
   List,
   type ListItem,
   InfoTooltip,
@@ -195,9 +196,7 @@ export function ParameterDemo({
         }}
       />
       {state === "error" ? (
-        <Status tone="danger">
-          Try entering 0 for width to inspect validation.
-        </Status>
+        <p>Try entering 0 for width to inspect validation.</p>
       ) : changed ? (
         <Status tone="success">{changed}</Status>
       ) : null}
@@ -1081,32 +1080,52 @@ export function ListsDemo({ state = "default" }: { state?: ExampleState }) {
   ];
   return (
     <Stack>
-      <List
-        label="Revision list"
-        items={[
-          {
-            id: "4",
-            title: "Revision 4",
-            metadata: "Example team member · Nov 2",
-            status: { label: "Current", tone: "success" },
-          },
-          ...[3, 2, 1].map(
-            (revision): ListItem => ({
-              id: String(revision),
-              title: `Revision ${revision}`,
+      <Panel
+        title="Revisions"
+        actions={
+          state === "error" && (
+            <DiagnosticIndicators
+              label="Revisions"
+              occurrences={[
+                {
+                  id: "last-refresh",
+                  scopeId: "revisions",
+                  severity: "warning",
+                  type: "stale",
+                  typeLabel: "Stale data",
+                  message:
+                    "The last refresh failed. These revisions may be out of date.",
+                },
+              ]}
+            />
+          )
+        }
+      >
+        <List
+          label="Revision list"
+          items={[
+            {
+              id: "4",
+              title: "Revision 4",
               metadata: "Example team member · Nov 2",
-              actions: actions(`Revision ${revision}`),
-            }),
-          ),
-        ]}
-      />
-      {message && <Status tone="success">{message}</Status>}
-      {state === "loading" && <Status>Loading revisions…</Status>}
-      {state === "error" && (
-        <Status tone="danger">
-          Unable to refresh revisions. Existing rows stay available.
-        </Status>
-      )}
+              status: { label: "Current", tone: "success" },
+            },
+            ...[3, 2, 1].map(
+              (revision): ListItem => ({
+                id: String(revision),
+                title: `Revision ${revision}`,
+                metadata: "Example team member · Nov 2",
+                actions: actions(`Revision ${revision}`),
+              }),
+            ),
+          ]}
+        />
+        {state === "loading" ? (
+          <Status>Loading revisions…</Status>
+        ) : (
+          message && <Status tone="success">{message}</Status>
+        )}
+      </Panel>
       <Section title="Long content & narrow layouts" defaultOpen>
         <List
           label="Long content example"
@@ -1205,7 +1224,7 @@ export function Demo({ page, state }: { page: PageId; state: ExampleState }) {
     case "buttons":
       return <ButtonsDemo state={state} />;
     case "lists":
-      return <ListsDemo state={state} />;
+      return <ListsDemo key={state} state={state} />;
     case "menus":
       return <MenusDemo state={state} />;
     case "fields":
@@ -1249,12 +1268,6 @@ export function Demo({ page, state }: { page: PageId; state: ExampleState }) {
             <Badge tone="success">Saved</Badge>
             <Badge tone="warning">Unsaved</Badge>
           </div>
-          <Status tone="success">Changes saved</Status>
-          <Status tone="warning">
-            Check the selected revision before exporting.
-          </Status>
-          <Status tone="danger">Unable to save. Try again.</Status>
-          <Status>Preparing your export…</Status>
           <section
             aria-label="Loading content"
             aria-busy="true"

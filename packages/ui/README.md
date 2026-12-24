@@ -104,8 +104,20 @@ Text columns may opt into `fillWidth: true` to use the available horizontal colu
 
 ### Scoped diagnostics
 
-Place `DiagnosticIndicator` in a card header’s `actions`. Supply a short `label` and one `DiagnosticOccurrence` per occurrence visible to the current user. Each occurrence has a unique `id`, a `scopeId`, a severity (`error` or `warning`), a stable `type`, a shared human-readable `typeLabel` for that type, and an individual `message`. Set `suppressed: true` on dismissed occurrences. Applications resolve access and suppression before passing data to the component. The component excludes suppressed occurrences before deriving any count or group. Pass `scopeId` for an exact match, or omit it for all supplied scopes.
+Use `Status` banners exclusively for live operation feedback, such as preparing an export, changes just saved, a partial upload or an immediate save failure. The operation owns the message. Clear or replace it on retry, resolution or context change. Never time out a failure.
 
-For in-context commands, supply an optional `actions` array on an occurrence. Give each action a unique `id` within the occurrence, a short `label`, and an `onAction` callback. Use `ariaLabel` to distinguish repeated commands such as “Locate C12 and C14”. Commands appear under the expanded message. Activation closes the popover and invokes only that command. The application owns selection and navigation.
+Put every persistent or computed error, warning and informational finding in the nearest owning header with `DiagnosticIndicators`. This includes findings from live editing, restored conditions, polling results, stale data and threshold breaches. Never stack persistent banners in the body or repeat a finding in a banner and a disclosure. Keep routine facts, instructions, empty states and lifecycle labels in ordinary UI. Associate field validation with inputs. Preserve explicit confirmations, unavailable-page recovery and action gating. An occurrence can link to a relevant field, record or report.
 
-The trigger displays the visible total. Activate it to see errors first, then warnings. Each type starts collapsed and shows its occurrence count. Enter or Space expands a focused type. Escape closes the popup and returns focus to the header control. The Status & feedback catalog page demonstrates 142 occurrences of a single type, mixed severities, a suppressed occurrence and an empty card.
+- Give immediate feedback when an export just failed. Show a revision that remains ineligible for export in its header.
+- A newly failed refresh can announce the event once. Stale retained data belongs in the header until recovery. Repeated polls update counts and details silently.
+
+Use `Panel.actions` or the `headerActions` slot of `Dialog`, `SidePanel` or `TaskHeader`. Severity disclosures can sit beside Help. They summarize findings and do not count toward the workflow command limit.
+
+Both controls take `DiagnosticIndicatorProps` with a short scope `label`, readonly `occurrences` and optional exact-match `scopeId`. Omit the scope to include all supplied scopes. Callers must supply only authorized messages, labels and actions. Set `suppressed: true` for dismissed occurrences. Filtering precedes all counts, accessible names and grouping.
+
+- `DiagnosticIndicators` displays one trigger per present severity in error, warning, info order. Each opens only that severity. Empty scopes have no triggers. If an open severity disappears, focus moves to a remaining trigger or a temporary “No findings” label until focus leaves.
+- `DiagnosticIndicator` keeps one combined total, including the inspectable zero state. Informational findings count and never show a clean checkmark.
+- Give each `DiagnosticOccurrence` a unique stable `id`, `scopeId`, `severity` (`DiagnosticSeverity` is `"error" | "warning" | "info"`), stable `type`, shared `typeLabel` and individual `message`. Replace snapshots on refresh, keeping IDs tied to the underlying finding. Counts represent occurrences. Groups use type within severity.
+- Tab to a count and use Enter or Space to open it or expand a type. Escape, Close and outside dismissal close the popover. Escape returns focus to the opener. Optional `actions` each take an `id` unique within the occurrence, `label`, optional `ariaLabel` and `onAction`. Choosing one closes the disclosure and invokes only that callback. The app owns navigation and selection.
+
+See **Status & feedback → Code** in the catalog for the complete TSX examples.

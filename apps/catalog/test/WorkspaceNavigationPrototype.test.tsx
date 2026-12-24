@@ -127,6 +127,8 @@ it("warns about invalid table criteria, restores hash navigation, and keeps cust
     workspaceHref(path, new URLSearchParams("estimates.page=0")),
   );
   render(<WorkspaceNavigationPrototype />);
+  await user.click(screen.getByRole("button", { name: "Estimates, 1 warning" }));
+  await user.click(screen.getByRole("button", { name: "Table criteria, 1 occurrence" }));
   expect(
     screen.getByText("Invalid table criteria. Showing the default table view."),
   ).toBeInTheDocument();

@@ -17,6 +17,6 @@ The header acts on available rows on this page only. Opening a row preserves che
 | Comparing suppliers, packs, fees, lead times and applying an offer | C | Open comparison from the material or inline edit action. Preview projected spend immediately. |
 | Generation review and separation from issuance | C | Group selected products by vendor in one panel. One footer action creates drafts. |
 | Existing PO, checkout, RFQ, quote, vendor, product, manual and reconciliation workflows | A | Keep established forms, menus, document sections, workflow progress and source comparison. Preserve the existing application pin for document review until the newer source navigation is reconciled with shared main. |
-| Compact diagnostics and contextual actions | A | DiagnosticIndicator with scoped occurrences. Review stock separately from valid requirements. |
+| Compact diagnostics and contextual actions | A | DiagnosticIndicators with scoped occurrences. Expand the header count and type to review a missing cost or stock fit. Review stock separately from valid requirements. |
 
 The catalog demonstrates interaction with local sample data. It does not persist orders, calculate fabrication demand, allocate excess, send documents or define business permissions. New application behavior requires separate verification. Run the built catalog with Vite preview on port 5277 and run `node scripts/check-purchasing.mjs` with Chrome installed.

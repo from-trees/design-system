@@ -84,6 +84,17 @@ import {layout, gap, padding} from '@from-trees/ui/utilities';
 
 Apps should compose these shared classes instead of repeating spacing and flex definitions. See the Foundations catalog and [utility API](docs/components.md#stylex-utilities).
 
+## Operation feedback and diagnostics
+
+Use `Status` banners exclusively for live operation feedback, such as preparing an export, changes just saved, a partial upload or an immediate save failure. The operation owns the message. Clear or replace it on retry, resolution or context change. Never time out a failure.
+
+Put every persistent or computed error, warning and informational finding in the nearest owning header with `DiagnosticIndicators`. This includes findings from live editing, restored conditions, polling results, stale data and threshold breaches. Never stack persistent banners in the body or repeat a finding in a banner and a disclosure. Keep routine facts, instructions, empty states and lifecycle labels in ordinary UI. Associate field validation with inputs. Preserve explicit confirmations, unavailable-page recovery and action gating. An occurrence can link to a relevant field, record or report.
+
+- Give immediate feedback when an export just failed. Show a revision that remains ineligible for export in its header.
+- A newly failed refresh can announce the event once. Stale retained data belongs in the header until recovery. Repeated polls update counts and details silently.
+
+See the [feedback API](docs/components.md#operation-feedback-and-diagnostics) and [catalog examples](https://from-trees.github.io/design-system/#feedback).
+
 ## Conventions and review
 
 More than two adjacent actions use ActionGroup/MenuButton. Prefer recognizable icons and concise labels. Parameters follow stable size/position ordering. Keep common controls visible and uncommon settings in named sections. Use contextual side panels/dialogs instead of distant page updates.

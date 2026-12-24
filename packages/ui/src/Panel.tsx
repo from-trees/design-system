@@ -13,6 +13,7 @@ const styles = stylex.create({
     minWidth: 0,
   },
   header: {
+    flexWrap: "wrap",
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
@@ -23,6 +24,7 @@ const styles = stylex.create({
     borderBottomColor: color.border,
   },
   title: {
+    overflowWrap: "anywhere",
     fontFamily: "inherit",
     fontStyle: "normal",
     lineHeight: 1.3,
