@@ -1,4 +1,4 @@
-import { mkdir, readFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 const root = resolve(import.meta.dirname, "..");
@@ -69,3 +69,12 @@ if (!index.includes('rel="stylesheet"'))
 console.log(
   `Verified ${packed.filename}: native React/StyleX sources, tokens, shared compiler, no CSS distribution, generated catalog stylesheet.`,
 );
+
+if (process.env.GITHUB_OUTPUT) {
+  if (packed.name !== "@from-trees/ui" || packed.version !== manifest.version)
+    throw new Error("Unexpected UI package identity");
+  await appendFile(
+    process.env.GITHUB_OUTPUT,
+    `version=${packed.version}\nintegrity=${packed.integrity}\n`,
+  );
+}

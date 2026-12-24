@@ -19,8 +19,10 @@ The catalog imports the native source package. Changes to library components hav
 
 ## Install in our stack
 
+Choose the exact version from a successful [Release UI package](https://github.com/from-trees/design-system/actions/workflows/package.yml) run. [Authenticate to GitHub Packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages) with package read access and map the `@from-trees` scope to `https://npm.pkg.github.com`. Keep credentials out of source control. Set `UI_VERSION` to the verified stable version.
+
 ```sh
-pnpm add @stylexjs/stylex@0.19.1 https://github.com/from-trees/design-system/releases/download/v0.2.1/from-trees-ui-0.2.1.tgz
+pnpm add --save-exact @stylexjs/stylex@0.19.1 "@from-trees/ui@${UI_VERSION}"
 pnpm add -D @stylexjs/unplugin@0.19.1
 ```
 
@@ -101,7 +103,19 @@ More than two adjacent actions use ActionGroup/MenuButton. Prefer recognizable i
 
 Build shared UI changes in this repository and explore their behavior in the catalog first. Obtain the user's confirmation before implementing adoption in any app. App adoption is a separate change and review; do not develop both stages in parallel. See [adoption](docs/adoption.md).
 
-All changes require a PR with screenshots and behavior evidence where relevant. Main publishes the catalog automatically. Evaluation tarballs can be attached to prereleases for coordinated app review; package registry publication is a separate explicit maintainer workflow from main. Do not overwrite published versions.
+All changes require a PR with screenshots and behavior evidence where relevant. Main publishes the catalog automatically. Confirm the catalog behavior before adopting a shared change.
+
+## Automatic UI releases
+
+Every push to `main`, including the merge enabling this workflow, queues [Release UI package](.github/workflows/package.yml). The read-only verification job runs `npm ci` and `npm run check`. Pull requests run verification only. A separate job with package write access publishes the exact verified archive to GitHub Packages, downloads it again and checks SHA-512. The job summary records the source commit, package version, registry URL and integrity. A catalog deployment or verification artifact alone cannot establish a release.
+
+Versions use DateVer with three numeric fields. The year comes first, followed by the month times 100 plus the day, then a daily sequence starting at 1. For example, two merges on December 24 produce `2026.1224.1` and `2026.1224.2`. The first merge on January 5 produces `2027.105.1`. This keeps calendar order without leading zeroes.
+
+The date comes from the Git committer timestamp in UTC. Count first-parent commits on that date starting with the merge that enables releases. Feature branch commits do not add to the count. A retry keeps its original version even after midnight. Skipped builds or a push containing multiple main commits can leave gaps.
+
+No manual version bumps are needed. The checked-in workspace versions and lockfile use `0.0.0-dev` for local development. After the frozen install, automation sets the root, UI and catalog versions and the catalog's UI dependency in the runner checkout. The catalog and package use the same calculation. PR builds exercise the calculation on the test merge commit. Only main can publish.
+
+Retry a failed run on the same commit or dispatch the workflow on main. Matching registry bytes make a retry a verification-only operation. A different archive at the same version, a registry error or an attempted downgrade fails the run. Investigate any collision before merging a correction. Never replace a published version.
 
 Look for the `verify` PR check in `Verify components`; `Publish catalog` publishes the catalog on matching path changes pushed to `main` or a manual run.
 

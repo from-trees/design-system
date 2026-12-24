@@ -1,23 +1,45 @@
 name: Release UI package
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
-  packages: write
+
+# Keep closely spaced merges in the queue while a release is running.
+concurrency:
+  group: ui-package-${{ github.ref }}
+  queue: max
+
 jobs:
+  verify:
+    if: github.repository == 'from-trees/design-system' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/verify.yml
+
   publish:
-    if: github.ref == 'refs/heads/main'
+    needs: verify
+    if: github.repository == 'from-trees/design-system' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
           registry-url: https://npm.pkg.github.com
           scope: "@from-trees"
-      - run: npm ci
-      - run: npm run check
-      - run: npm publish --workspace @from-trees/ui --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: ui-package
+          path: output
+      - name: Publish verified archive and check registry bytes
+        run: node scripts/publish-ui.mjs
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UI_INTEGRITY: ${{ needs.verify.outputs.integrity }}
+          UI_VERSION: ${{ needs.verify.outputs.version }}
