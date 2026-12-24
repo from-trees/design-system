@@ -1,3 +1,4 @@
+import documentSource from "./DocumentSourceExample.tsx?raw";
 import feedbackSource from "./DiagnosticsExample.tsx?raw";
 import type { IconName } from "@from-trees/ui";
 export type PageId =
@@ -15,6 +16,7 @@ export type PageId =
   | "help"
   | "parameters"
   | "panels"
+  | "document-source"
   | "overlays"
   | "navigable-side-panel"
   | "feedback"
@@ -132,6 +134,14 @@ export const pages: {
     group: "Components",
     description:
       "Put common controls within reach. Group related details and reveal uncommon settings progressively without losing discoverability.",
+  },
+  {
+    id: "document-source",
+    title: "Document source",
+    icon: "external",
+    group: "Components",
+    description:
+      "Compare a proposed value with the exact line in the original document while keeping your edits in view.",
   },
   {
     id: "overlays",
@@ -395,6 +405,11 @@ export const behavior: Partial<Record<PageId, string[]>> = {
     "Collapsed sections can indicate Modified or Needs attention.",
     "Use explicit names for uncommon groups; avoid a miscellaneous advanced drawer.",
   ],
+  "document-source": [
+    "Open the invoice and choose Show source for supplier or use the line menu. Change the quantity from 8 to 3 and compare the two values.",
+    "Show the total on page two. Go back a page and return to see the highlight again. On a phone, use Overview to resume editing.",
+    "Only offer a jump when the field has evidence. The manual entry has no source. The application owns parsing, access and file previews.",
+  ],
   overlays: [
     "Focus moves into the overlay, remains inside it and returns on close. Background scrolling is locked.",
     "Escape and outside click dismiss by default; dismissible=false supports a guarded task.",
@@ -497,6 +512,7 @@ const groups: ParameterGroup[] = [
 // <CabinetParameters values={dimensions} onChange={changeDimension} />`,
   panels: `<Panel title="Base cabinet" actions={<MenuButton actions={actions} />}>\n  <Parameters groups={parameterGroups} />\n  <Section title="Appearance" collapsible>\n    <ParameterRow label="Finish">\n      <Select value={finish} onChange={e => setFinish(e.currentTarget.value)}>\n        <option value="oak">Natural oak</option>\n        <option value="paint">Paint</option>\n      </Select>\n    </ParameterRow>\n  </Section>\n  <Section title="Construction" collapsible modified>…</Section>\n</Panel>`,
   overlays: `<SidePanel title="History & sharing" open={open}\n  onOpenChange={setOpen} description={project.name}>\n  <ProjectHistory project={project} />\n</SidePanel>\n\n// Use Dialog for focused forms and confirmations.\n// The application guards unsaved changes before closing.`,
+  "document-source": documentSource,
   feedback: feedbackSource,
 };
 

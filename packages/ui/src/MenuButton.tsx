@@ -121,6 +121,7 @@ const styles = stylex.create({
 });
 export function MenuButton({
   defaultActionId,
+  includeDefaultInMenu = false,
   splitStatus,
   busy = false,
   isDisabled = false,
@@ -133,6 +134,8 @@ export function MenuButton({
 }: {
   /** Show this action directly and reserve the menu for alternatives. */
   defaultActionId?: string;
+  /** Include the direct command in workflows that require a complete menu. */
+  includeDefaultInMenu?: boolean;
   /** Replace only the direct action with a disabled status, keeping the menu active. */
   splitStatus?: string;
   busy?: boolean;
@@ -150,7 +153,7 @@ export function MenuButton({
     : actions.find((action) => action.id === defaultActionId);
   const locked = busy || isDisabled;
   const alternatives =
-    direct && !splitStatus
+    direct && !splitStatus && !includeDefaultInMenu
       ? actions.filter((a) => a.id !== defaultActionId)
       : actions;
   const trigger = (

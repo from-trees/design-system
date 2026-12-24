@@ -121,3 +121,7 @@ Both controls take `DiagnosticIndicatorProps` with a short scope `label`, readon
 - Tab to a count and use Enter or Space to open it or expand a type. Escape, Close and outside dismissal close the popover. Escape returns focus to the opener. Optional `actions` each take an `id` unique within the occurrence, `label`, optional `ariaLabel` and `onAction`. Choosing one closes the disclosure and invokes only that callback. The app owns navigation and selection.
 
 See **Status & feedback → Code** in the catalog for the complete TSX examples.
+
+## Document source
+
+Use `DocumentSource` inside `ReviewWorkspace` to read paged text alongside an editable overview. Supply zero-based page and line indices, keeping blank rows. Set `selection` to a `SourceSelection` with the original and proposed values. The application controls page changes and can open the companion with `showCompanion` and `onCompanionChange`. Keep file previews and parsing in the application. See the [API](https://github.com/from-trees/design-system/blob/main/docs/components.md#document-source-and-review-workspace) and the [catalog example and Code tab](https://from-trees.github.io/design-system/#document-source).

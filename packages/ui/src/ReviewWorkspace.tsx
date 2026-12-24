@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { color } from "./tokens.stylex";
 import { SidePanel } from "./Overlay";
 import { Button } from "./Button";
@@ -14,8 +14,8 @@ const s = stylex.create({
     minWidth: 0,
     width: "100%",
   },
-  overview: (width: number) => ({
-    width: { default: `max(300px, ${width}%)`, [phone]: "100%" },
+  overview: (width: number, minimum: number) => ({
+    width: { default: `max(${minimum}px, ${width}%)`, [phone]: "100%" },
     flexShrink: 0,
     display: { default: "flex", [phone]: "none" },
   }),
@@ -36,6 +36,8 @@ const s = stylex.create({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
+    flexWrap: "wrap",
+    overflowWrap: "anywhere",
     padding: 12,
     gap: 8,
     borderBottomWidth: 1,
@@ -46,6 +48,12 @@ const s = stylex.create({
 export function ReviewWorkspace({
   open,
   onClose,
+  companionLabel,
+  headerActions,
+  dismissible = true,
+  showCompanion,
+  onCompanionChange,
+  overviewMinWidth = 300,
   overview,
   children,
   title,
@@ -54,11 +62,50 @@ export function ReviewWorkspace({
   open: boolean;
   onClose: () => void;
   overview: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
+  companionLabel?: string;
+  headerActions?: ReactNode;
+  dismissible?: boolean;
+  showCompanion?: boolean;
+  onCompanionChange?: (value: boolean) => void;
+  /** Desktop minimum in pixels. Use zero for a fully proportional split. */
+  overviewMinWidth?: number;
   title: string;
   footer: ReactNode;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [local, setLocal] = useState(false);
+  const available = children != null && typeof children !== "boolean";
+  const expanded = available && (showCompanion ?? local);
+  function setExpanded(value: boolean) {
+    if (showCompanion === undefined) setLocal(value);
+    onCompanionChange?.(value);
+  }
+
+  const companion = useRef<HTMLElement>(null);
+  const origin = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (!open) {
+      origin.current = null;
+      return;
+    }
+    const media = window.matchMedia?.("(max-width: 800px)");
+    function syncFocus() {
+      const region = companion.current;
+      if (!region) return;
+      const back = region.querySelector("header button");
+      if (expanded && media?.matches) {
+        if (back instanceof HTMLElement) back.focus();
+      } else if (
+        (!expanded && region.contains(document.activeElement)) ||
+        (back && back === document.activeElement)
+      ) {
+        origin.current?.focus({ preventScroll: true });
+      }
+    }
+    syncFocus();
+    media?.addEventListener("change", syncFocus);
+    return () => media?.removeEventListener("change", syncFocus);
+  }, [open, expanded]);
   const [width, setWidth] = useState(33);
   const resize = (value: number) => setWidth(Math.max(24, Math.min(55, value)));
   const toggle = (
@@ -67,7 +114,7 @@ export function ReviewWorkspace({
       variant={expanded ? "primary" : "secondary"}
       onPress={() => setExpanded(!expanded)}
     >
-      Code View
+      {companionLabel ?? "Code View"}
     </Button>
   );
   return (
@@ -78,7 +125,17 @@ export function ReviewWorkspace({
       onOpenChange={(value) => {
         if (!value) onClose();
       }}
-      headerActions={toggle}
+      dismissible={dismissible}
+      headerActions={
+        available ? (
+          <>
+            {headerActions}
+            {toggle}
+          </>
+        ) : (
+          headerActions
+        )
+      }
       footer={footer}
       workspace={{
         expanded,
@@ -86,7 +143,15 @@ export function ReviewWorkspace({
           <div {...stylex.props(s.body)}>
             <section
               aria-label="Overview"
-              {...stylex.props(s.panel, expanded && s.overview(width))}
+              onFocusCapture={(event) => {
+                // Portaled menu items disappear after selection. Keep the trigger.
+                if (event.currentTarget.contains(event.target))
+                  origin.current = event.target;
+              }}
+              {...stylex.props(
+                s.panel,
+                expanded && s.overview(width, overviewMinWidth),
+              )}
             >
               {panel}
             </section>
@@ -116,15 +181,18 @@ export function ReviewWorkspace({
               />
             )}
             <section
-              aria-label="Code review"
+              ref={companion}
+              aria-label={companionLabel ?? "Code review"}
               {...stylex.props(s.panel, !expanded && s.hidden)}
             >
               <header {...stylex.props(s.heading, s.mobile)}>
                 <Button onPress={() => setExpanded(false)}>← Overview</Button>
-                <strong>Code View</strong>
-                <Button variant="ghost" onPress={onClose}>
-                  Close
-                </Button>
+                <strong>{companionLabel ?? "Code View"}</strong>
+                {dismissible && (
+                  <Button variant="ghost" onPress={onClose}>
+                    Close
+                  </Button>
+                )}
               </header>
               {children}
             </section>

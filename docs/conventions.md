@@ -84,7 +84,7 @@ Use the shared spacing scale. Remove duplicate controls and redundant toolbars b
 </SidePanel>
 ```
 
-The default action appears once. Without alternatives it becomes a single button. Disable just that action when alternatives remain useful. Set `busy` during submission or `isDisabled` for a locked group. A completed workflow can replace the direct action with `splitStatus` and supply only the remaining commands. Omit unauthorized actions.
+By default the primary action appears once. Without alternatives it becomes a single button. For a workflow that needs a complete review menu, opt into `includeDefaultInMenu` with the same action and disabled state. See [Document source](components.md#document-source-and-review-workspace). Disable just that action when alternatives remain useful. Set `busy` during submission or `isDisabled` for a locked group. A completed workflow can replace the direct action with `splitStatus` and supply only the remaining commands. Omit unauthorized actions.
 
 ### Try the interaction
 
