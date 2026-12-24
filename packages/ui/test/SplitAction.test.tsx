@@ -43,3 +43,36 @@ it("allows only the alternative when the primary is unavailable", async () => {
   expect(save).not.toHaveBeenCalled();
   expect(draft).toHaveBeenCalledTimes(1);
 });
+
+it("opts into the complete menu without bypassing disabled or busy commands", async () => {
+  const user = userEvent.setup();
+  const approve = vi.fn();
+  const view = (disabled: boolean, busy = false) => (
+    <ThemeProvider>
+      <MenuButton
+        label="Review actions"
+        defaultActionId="approve"
+        includeDefaultInMenu
+        busy={busy}
+        actions={[
+          { id: "approve", label: "Approve", disabled, onAction: approve },
+          { id: "copy", label: "Copy", onAction: vi.fn() },
+        ]}
+      />
+    </ThemeProvider>
+  );
+  const { rerender } = render(view(true));
+  const menu = screen.getByRole("button", { name: "Review actions" });
+  await user.click(menu);
+  expect(screen.getByRole("menuitem", { name: "Approve" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await user.keyboard("{Escape}");
+  rerender(view(false, true));
+  expect(menu).toBeDisabled();
+  rerender(view(false));
+  await user.click(menu);
+  await user.click(screen.getByRole("menuitem", { name: "Approve" }));
+  expect(approve).toHaveBeenCalledOnce();
+});

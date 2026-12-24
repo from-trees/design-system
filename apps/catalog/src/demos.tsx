@@ -1,3 +1,4 @@
+import { DocumentSourceExample } from "./DocumentSourceExample";
 import { PurchasePlanning } from "./PurchasePlanning";
 import { PanelDemo } from "./PanelDemo";
 import { ReviewDemo } from "./ReviewDemo";
@@ -1248,6 +1249,8 @@ export function Demo({ page, state }: { page: PageId; state: ExampleState }) {
       );
     case "panels":
       return <SidebarDemo state={state} />;
+    case "document-source":
+      return <DocumentSourceExample />;
     case "overlays":
       return (
         <Stack>

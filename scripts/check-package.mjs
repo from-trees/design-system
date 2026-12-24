@@ -25,6 +25,8 @@ for (const path of [
   "src/Button.tsx",
   "src/DiagnosticIndicator.tsx",
   "src/Feedback.tsx",
+  "src/DocumentSource.tsx",
+  "src/ReviewWorkspace.tsx",
   "src/SendEmailDialog.tsx",
   "src/List.tsx",
   "src/DataTable.tsx",
