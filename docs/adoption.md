@@ -16,6 +16,7 @@ For existing confirmed components, begin with the package choice below. If app i
 - [ ] Replace action groups with ActionGroup/MenuButton.
 - [ ] Move contextual tasks into shared overlays; retain the selected object and scroll position.
 - [ ] Supply permissions, request lifecycle and unsaved-change handling.
+- [ ] Reserve Status for live operations. Put computed and persistent findings in the nearest header. Follow the [feedback conventions](conventions.md#operation-feedback-and-diagnostics).
 - [ ] Map every parameter to the correct units, origin, direction and storage meaning.
 - [ ] Preserve geometry and save/undo semantics; key drafts by selected identity.
 - [ ] Classify controls by frequency, with visible core controls and named uncommon groups.

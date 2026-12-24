@@ -43,6 +43,8 @@ export {
 export { List, type ListItem, type ListStatus, type ListProps } from "./List";
 export {
   DiagnosticIndicator,
+  DiagnosticIndicators,
+  type DiagnosticSeverity,
   type DiagnosticOccurrence,
   type DiagnosticIndicatorProps,
 } from "./DiagnosticIndicator";

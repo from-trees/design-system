@@ -4,6 +4,7 @@ import {
   Badge,
   Button,
   CommandBar,
+  DiagnosticIndicators,
   Dialog,
   InfoTooltip,
   List,
@@ -83,7 +84,6 @@ const styles = stylex.create({
   },
   caption: { margin: 0, fontSize: 12, color: color.muted },
   review: { display: "flex", flexWrap: "wrap", alignItems: "end", gap: 16 },
-  warning: { margin: 0, fontSize: 12, color: color.danger },
 });
 const kindOptions: Part["kind"][] = [
   "Door",
@@ -817,61 +817,83 @@ export function CustomizerInspectorPrototype() {
                 title={inspectorTitle}
                 actions={
                   context === "Selected part" && part ? (
-                    <MenuButton
-                      label="Selected part actions"
-                      actions={[
-                        {
-                          id: "duplicate",
-                          label: "Duplicate part",
-                          icon: "copy",
-                          disabled: locked || part.kind === "Drawer array",
-                          onAction: () => {
-                            const id = `part-${nextId.current++}`;
-                            update((n) => {
-                              n.parts.push({
-                                ...structuredClone(part),
-                                id,
-                                name: part.name + " copy",
-                                y: part.y + 1,
-                              });
-                            });
-                            selectPart(id);
-                          },
-                        },
-                        {
-                          id: "remove",
-                          label: "Remove part",
-                          icon: "close",
-                          disabled: locked,
-                          destructive: true,
-                          onAction: () => setConfirm("part"),
-                        },
-                        {
-                          id: "shared-edges",
-                          label: "Use edges for cabinet",
-                          icon: "copy",
-                          disabled: locked || !part.independent,
-                          onAction: () =>
-                            update((n) => {
-                              n.left = part.left;
-                              n.right = part.right;
-                              n.radius = part.radius;
-                            }),
-                        },
-                        ...(row !== null
-                          ? [
+                    <div
+                      {...stylex.props(layout.row, layout.alignCenter, gap.xs)}
+                    >
+                      {part.kind === "Door" &&
+                        part.mechanism === "Pocket door" &&
+                        part.width > draft.depth - 1.5 && (
+                          <DiagnosticIndicators
+                            label={inspectorTitle}
+                            occurrences={[
                               {
-                                id: "reset",
-                                label: "Reset drawer overrides",
-                                icon: "undo" as const,
-                                disabled:
-                                  locked || !Object.keys(optionsForRow).length,
-                                onAction: () => setDrawerOptions({}),
+                                id: part.id + "-pocket",
+                                scopeId: part.id,
+                                severity: "warning",
+                                type: "pocket",
+                                typeLabel: "Pocket depth",
+                                message: "Door width exceeds pocket depth.",
                               },
-                            ]
-                          : []),
-                      ]}
-                    />
+                            ]}
+                          />
+                        )}
+                      <MenuButton
+                        label="Selected part actions"
+                        actions={[
+                          {
+                            id: "duplicate",
+                            label: "Duplicate part",
+                            icon: "copy",
+                            disabled: locked || part.kind === "Drawer array",
+                            onAction: () => {
+                              const id = `part-${nextId.current++}`;
+                              update((n) => {
+                                n.parts.push({
+                                  ...structuredClone(part),
+                                  id,
+                                  name: part.name + " copy",
+                                  y: part.y + 1,
+                                });
+                              });
+                              selectPart(id);
+                            },
+                          },
+                          {
+                            id: "remove",
+                            label: "Remove part",
+                            icon: "close",
+                            disabled: locked,
+                            destructive: true,
+                            onAction: () => setConfirm("part"),
+                          },
+                          {
+                            id: "shared-edges",
+                            label: "Use edges for cabinet",
+                            icon: "copy",
+                            disabled: locked || !part.independent,
+                            onAction: () =>
+                              update((n) => {
+                                n.left = part.left;
+                                n.right = part.right;
+                                n.radius = part.radius;
+                              }),
+                          },
+                          ...(row !== null
+                            ? [
+                                {
+                                  id: "reset",
+                                  label: "Reset drawer overrides",
+                                  icon: "undo" as const,
+                                  disabled:
+                                    locked ||
+                                    !Object.keys(optionsForRow).length,
+                                  onAction: () => setDrawerOptions({}),
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
+                    </div>
                   ) : (
                     <Badge
                       tone={locked ? "neutral" : dirty ? "warning" : "neutral"}
@@ -1057,16 +1079,16 @@ export function CustomizerInspectorPrototype() {
                       />
                     </Section>
                     <Section title="Sink attachment" collapsible>
-                      <Status>
+                      <p>
                         Retain Cabinitron’s existing sink selector, fit limits
                         and attachment geometry here during adoption.
-                      </Status>
+                      </p>
                     </Section>
                     <Section title="Business library" collapsible>
-                      <Status>
+                      <p>
                         Staff-only export keeps the existing library permissions
                         and export workflow.
-                      </Status>
+                      </p>
                     </Section>
                   </>
                 ) : context === "Preview" ? (
@@ -1359,14 +1381,6 @@ export function CustomizerInspectorPrototype() {
                                 ),
                               ]}
                             />
-                            {part.width > draft.depth - 1.5 && (
-                              <p
-                                role="status"
-                                {...stylex.props(styles.warning)}
-                              >
-                                Door width exceeds pocket depth.
-                              </p>
-                            )}
                           </>
                         )}
                         {part.mechanism === "Tambour / roll-up" && (
@@ -1528,7 +1542,7 @@ export function CustomizerInspectorPrototype() {
                     </Section>
                   </>
                 ) : (
-                  <Status>Choose a part from the Parts menu.</Status>
+                  <p>Choose a part from the Parts menu.</p>
                 )}
               </Panel>
             </div>
@@ -1643,11 +1657,11 @@ export function CustomizerInspectorPrototype() {
             }))}
           />
         ) : (
-          <Status>
+          <p>
             Keep Cabinitron’s real definition import/export, validation and
             business-library workflow during adoption. Catalog fixture data is
             not a compatible cabinet definition.
-          </Status>
+          </p>
         )}
       </SidePanel>
       <Dialog

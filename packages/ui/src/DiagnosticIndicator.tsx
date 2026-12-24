@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button, Dialog, DialogTrigger, Popover } from "react-aria-components";
 import * as stylex from "@stylexjs/stylex";
 import { Button as ActionButton } from "./Button";
@@ -7,9 +7,33 @@ import { Icon } from "./Icon";
 import { useThemeStyles } from "./theme";
 import { color, space } from "./tokens.stylex";
 
+const severities = ["error", "warning", "info"] as const;
+export type DiagnosticSeverity = (typeof severities)[number];
+
+const presentation = {
+  error: {
+    icon: "error",
+    singular: "error",
+    plural: "errors",
+    heading: "Errors",
+  },
+  warning: {
+    icon: "warning",
+    singular: "warning",
+    plural: "warnings",
+    heading: "Warnings",
+  },
+  info: {
+    icon: "info",
+    singular: "info item",
+    plural: "info items",
+    heading: "Information",
+  },
+} as const;
+
 export type DiagnosticOccurrence = {
   id: string;
-  severity: "error" | "warning";
+  severity: DiagnosticSeverity;
   type: string;
   typeLabel: string;
   message: string;
@@ -31,11 +55,12 @@ export type DiagnosticIndicatorProps = {
 
 const styles = stylex.create({
   trigger: {
+    flexShrink: 0,
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
     gap: space.xs,
-    minHeight: 24,
+    minHeight: { default: 24, "@media (pointer: coarse)": 40 },
     minWidth: 24,
     paddingInline: space.xs,
     borderWidth: 0,
@@ -47,6 +72,7 @@ const styles = stylex.create({
     outline: { default: "none", ":focus-visible": `2px solid ${color.focus}` },
     outlineOffset: 2,
   },
+  info: { color: color.accent },
   warning: { color: color.warning },
   error: { color: color.danger },
   popover: {
@@ -77,6 +103,7 @@ const styles = stylex.create({
     fontSize: 13,
   },
   group: {
+    minHeight: { default: 32, "@media (pointer: coarse)": 40 },
     width: "100%",
     display: "flex",
     alignItems: "center",
@@ -127,7 +154,12 @@ function DiagnosticGroup({ items }: { items: DiagnosticOccurrence[] }) {
               {item.message}
               {item.actions?.length ? (
                 <div
-                  {...stylex.props(layout.row, layout.wrap, gap.xs, marginBlock.xs)}
+                  {...stylex.props(
+                    layout.row,
+                    layout.wrap,
+                    gap.xs,
+                    marginBlock.xs,
+                  )}
                 >
                   {item.actions.map((action) => (
                     <ActionButton
@@ -148,42 +180,138 @@ function DiagnosticGroup({ items }: { items: DiagnosticOccurrence[] }) {
   );
 }
 
-export function DiagnosticIndicator({
-  label,
-  occurrences,
-  scopeId,
-}: DiagnosticIndicatorProps) {
-  const theme = useThemeStyles();
-  const groups = {
-    error: new Map<string, DiagnosticOccurrence[]>(),
-    warning: new Map<string, DiagnosticOccurrence[]>(),
-  };
-  const counts = { error: 0, warning: 0 };
+type Level = {
+  severity: DiagnosticSeverity;
+  count: number;
+  groups: Map<string, DiagnosticOccurrence[]>;
+};
+
+function visibleLevels({ occurrences, scopeId }: DiagnosticIndicatorProps) {
+  const levels = new Map<DiagnosticSeverity, Level>();
+  for (const severity of severities)
+    levels.set(severity, { severity, count: 0, groups: new Map() });
+
   for (const item of occurrences) {
     if (item.suppressed || (scopeId !== undefined && item.scopeId !== scopeId))
       continue;
-    const level = groups[item.severity];
-    const group = level.get(item.type);
+    const level = levels.get(item.severity)!;
+    const group = level.groups.get(item.type);
     if (group) group.push(item);
-    else level.set(item.type, [item]);
-    counts[item.severity]++;
+    else level.groups.set(item.type, [item]);
+    level.count++;
   }
-  const count = counts.error + counts.warning;
-  const title = label + " diagnostics";
+  return Array.from(levels.values()).filter((level) => level.count > 0);
+}
+
+/** Combined total, including the inspectable zero state. */
+export function DiagnosticIndicator(props: DiagnosticIndicatorProps) {
+  const levels = visibleLevels(props);
+  const count = levels.reduce((sum, level) => sum + level.count, 0);
+  const title = props.label + " diagnostics";
   return (
-    <DialogTrigger>
+    <Disclosure
+      combined
+      title={title}
+      name={
+        title + ", " + count + (count === 1 ? " occurrence" : " occurrences")
+      }
+      count={count}
+      levels={levels}
+    />
+  );
+}
+
+/** Each present severity opens just its own groups in the owning header. */
+export function DiagnosticIndicators(props: DiagnosticIndicatorProps) {
+  const levels = visibleLevels(props);
+  const group = useRef<HTMLSpanElement>(null);
+  const [active, setActive] = useState<DiagnosticSeverity>();
+  const lostTrigger =
+    active !== undefined && !levels.some((l) => l.severity === active);
+
+  // Aria normally restores focus to the trigger. If a refresh removed it,
+  // keep the keyboard position here until the user leaves the header.
+  useEffect(() => {
+    if (!lostTrigger) return;
+    const next = group.current?.querySelector("button");
+    if (next) {
+      setActive(undefined);
+      next.focus();
+    } else group.current?.focus();
+  }, [lostTrigger, levels.length]);
+
+  if (!levels.length && !active) return null;
+  return (
+    <span
+      ref={group}
+      role="group"
+      aria-label={props.label + " diagnostics"}
+      tabIndex={-1}
+      onBlur={(event) => {
+        if (event.target === event.currentTarget) setActive(undefined);
+      }}
+      {...stylex.props(layout.row, layout.wrap, layout.alignCenter, gap.xs)}
+    >
+      {!levels.length && "No findings"}
+      {levels.map((level) => {
+        const { severity, count } = level;
+        const { singular, plural, heading } = presentation[severity];
+        return (
+          <Disclosure
+            key={severity}
+            title={props.label + " · " + heading}
+            name={
+              props.label +
+              ", " +
+              count +
+              " " +
+              (count === 1 ? singular : plural)
+            }
+            count={count}
+            levels={[level]}
+            onOpenChange={(open) => setActive(open ? severity : undefined)}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
+function Disclosure({
+  combined = false,
+  title,
+  name,
+  count,
+  levels,
+  onOpenChange,
+}: {
+  combined?: boolean;
+  title: string;
+  name: string;
+  count: number;
+  levels: Level[];
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const theme = useThemeStyles();
+  const severity = levels[0]?.severity;
+  // Keep the original triangle for the combined error/warning total.
+  const icon = !severity
+    ? "check"
+    : combined && severity === "error"
+      ? "warning"
+      : presentation[severity].icon;
+  return (
+    <DialogTrigger onOpenChange={onOpenChange}>
       <Button
-        aria-label={
-          title + ", " + count + (count === 1 ? " occurrence" : " occurrences")
-        }
+        aria-label={name}
         {...stylex.props(
           styles.trigger,
-          counts.error > 0
-            ? styles.error
-            : counts.warning > 0 && styles.warning,
+          severity === "error" && styles.error,
+          severity === "warning" && styles.warning,
+          severity === "info" && styles.info,
         )}
       >
-        <Icon name={count ? "warning" : "check"} size={16} />
+        <Icon name={icon} size={16} />
         {count}
       </Button>
       <Popover
@@ -191,34 +319,34 @@ export function DiagnosticIndicator({
         offset={6}
         {...stylex.props(theme, styles.popover)}
       >
-        <DiagnosticDetails title={title} counts={counts} groups={groups} />
+        <DiagnosticDetails title={title} levels={levels} combined={combined} />
       </Popover>
     </DialogTrigger>
   );
 }
 
 function DiagnosticDetails({
+  combined,
   title,
-  counts,
-  groups,
+  levels,
 }: {
+  combined: boolean;
   title: string;
-  counts: Record<DiagnosticOccurrence["severity"], number>;
-  groups: Record<
-    DiagnosticOccurrence["severity"],
-    Map<string, DiagnosticOccurrence[]>
-  >;
+  levels: Level[];
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   // The overlay renders through a portal. Restore focus after its own DOM
   // update when a live suppression removes the previously focused group.
   useLayoutEffect(() => {
     if (document.activeElement === document.body) closeRef.current?.focus();
-  }, [groups]);
+  }, [levels]);
   return (
     <Dialog aria-label={title} {...stylex.props(styles.dialog)}>
       <div {...stylex.props(styles.header)}>
-        <h2 {...stylex.props(styles.heading)}>{title}</h2>
+        <h2 {...stylex.props(styles.heading)}>
+          {title}
+          {!combined && " (" + levels[0].count + ")"}
+        </h2>
         <Button
           ref={closeRef}
           slot="close"
@@ -228,24 +356,19 @@ function DiagnosticDetails({
           <Icon name="close" size={16} />
         </Button>
       </div>
-      {counts.error + counts.warning === 0 && <p>No warnings or errors.</p>}
-      {(["error", "warning"] as const).map(
-        (severity) =>
-          counts[severity] > 0 && (
-            <section
-              key={severity}
-              aria-label={severity === "error" ? "Errors" : "Warnings"}
-            >
-              <h3 {...stylex.props(styles.severity)}>
-                {severity === "error" ? "Errors" : "Warnings"} (
-                {counts[severity]})
-              </h3>
-              {Array.from(groups[severity], ([type, items]) => (
-                <DiagnosticGroup key={type} items={items} />
-              ))}
-            </section>
-          ),
-      )}
+      {!levels.length && <p>No warnings or errors.</p>}
+      {levels.map(({ severity, count, groups }) => (
+        <section key={severity} aria-label={presentation[severity].heading}>
+          {combined && (
+            <h3 {...stylex.props(styles.severity)}>
+              {presentation[severity].heading} ({count})
+            </h3>
+          )}
+          {Array.from(groups, ([type, items]) => (
+            <DiagnosticGroup key={type} items={items} />
+          ))}
+        </section>
+      ))}
     </Dialog>
   );
 }

@@ -189,6 +189,9 @@ const styles = stylex.create({
   heading: { minWidth: 0, overflowWrap: "anywhere" },
   headerActions: {
     display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    maxWidth: "70%",
     alignItems: "center",
     gap: 8,
     flexShrink: 0,

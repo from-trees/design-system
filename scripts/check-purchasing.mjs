@@ -80,11 +80,16 @@ try {
     await page
       .getByLabel("Example", { exact: true })
       .selectOption("Missing cost");
+    await press(button("Purchasing issues, 1 warning"));
+    await press(button("Expected cost, 1 occurrence"));
     await button("Review missing cost").waitFor();
     await snap("partial");
+    await press(button("Close diagnostics"));
     await page
       .getByLabel("Example", { exact: true })
       .selectOption("Blocked glue-up");
+    await press(button("Purchasing issues, 1 error"));
+    await press(button("Stock fit, 1 occurrence"));
     await press(button("Review stock"));
     await snap("stock");
     await page.close();

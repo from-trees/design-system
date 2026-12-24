@@ -1,3 +1,4 @@
+import { version } from "../package.json";
 import { PurchasePlanning } from "./PurchasePlanning";
 import { PanelDemo } from "./PanelDemo";
 import { ReviewDemo } from "./ReviewDemo";
@@ -207,7 +208,7 @@ export default function App() {
           </nav>
           <div {...stylex.props(s.navFooter)}>
             <span>React + StyleX</span>
-            <Badge>v0.10.0</Badge>
+            <Badge>v{version}</Badge>
           </div>
         </aside>
         <main {...stylex.props(s.main)}>
@@ -354,6 +355,9 @@ export default function App() {
                         <li key={rule}>{rule}</li>
                       ))}
                     </ul>
+                    {page === "toolbars" && (
+                      <a href="#feedback">Status &amp; feedback examples and code</a>
+                    )}
                   </section>
                   {page === "overview" && (
                     <div {...stylex.props(s.grid)}>
@@ -504,6 +508,10 @@ function Adoption() {
           <li>
             Add working examples, usage guidance and meaningful interaction
             tests.
+          </li>
+          <li>
+            Reserve Status for live operations. Put persistent and computed
+            findings in the nearest header. See <a href="#feedback">Status &amp; feedback</a>.
           </li>
           <li>Run npm run check. Inspect desktop and narrow layouts.</li>
           <li>

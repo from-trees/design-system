@@ -1,4 +1,4 @@
-# Public component API, v0.9.0
+# Public component API
 
 Import components from `@from-trees/ui`, tokens from `@from-trees/ui/tokens.stylex`, and common compiler setup from `@from-trees/ui/vite`. The consuming app compiles StyleX; there is no CSS entry point.
 
@@ -21,9 +21,31 @@ Import components from `@from-trees/ui`, tokens from `@from-trees/ui/tokens.styl
 | NavigableSidePanel | SidePanel props, pageKey, back | Multiple views in one side panel with a visible Back button |
 | SegmentedControl | label, value, onChange, options                                       | Radio-group semantics for mutually exclusive modes                                   |
 | Badge            | tone, children                                                        | neutral/success/warning/danger, non-announcing label                                 |
-| Status           | tone, children                                                        | Error alert or polite status announcement                                            |
+| Status | tone, children | Live operation feedback only. Danger uses alert, other tones use polite status. |
+| DiagnosticIndicators | label, occurrences, scopeId? | Separate header counts for errors, warnings and information |
+| DiagnosticIndicator | label, occurrences, scopeId? | Combined header count, including zero |
 | DataTable        | columns, query, page, onQueryChange, rowActions, onOpenRow              | Shared formatting, search/filter/sort, pagination, loading and one Actions column    |
 | parseMeasurement | raw string                                                            | Finite decimal/fraction parser; number or null                                       |
+
+## Operation feedback and diagnostics
+
+Use `Status` banners exclusively for live operation feedback, such as preparing an export, changes just saved, a partial upload or an immediate save failure. The operation owns the message. Clear or replace it on retry, resolution or context change. Never time out a failure.
+
+Put every persistent or computed error, warning and informational finding in the nearest owning header with `DiagnosticIndicators`. This includes findings from live editing, restored conditions, polling results, stale data and threshold breaches. Never stack persistent banners in the body or repeat a finding in a banner and a disclosure. Keep routine facts, instructions, empty states and lifecycle labels in ordinary UI. Associate field validation with inputs. Preserve explicit confirmations, unavailable-page recovery and action gating. An occurrence can link to a relevant field, record or report.
+
+- Give immediate feedback when an export just failed. Show a revision that remains ineligible for export in its header.
+- A newly failed refresh can announce the event once. Stale retained data belongs in the header until recovery. Repeated polls update counts and details silently.
+
+Use `Panel.actions` or the `headerActions` slot of `Dialog`, `SidePanel` or `TaskHeader`. Severity disclosures can sit beside Help. They summarize findings and do not count toward the workflow command limit.
+
+Both controls take `DiagnosticIndicatorProps` with a short scope `label`, readonly `occurrences` and optional exact-match `scopeId`. Omit the scope to include all supplied scopes. Callers must supply only authorized messages, labels and actions. Set `suppressed: true` for dismissed occurrences. Filtering precedes all counts, accessible names and grouping.
+
+- `DiagnosticIndicators` displays one trigger per present severity in error, warning, info order. Each opens only that severity. Empty scopes have no triggers. If an open severity disappears, focus moves to a remaining trigger or a temporary “No findings” label until focus leaves.
+- `DiagnosticIndicator` keeps one combined total, including the inspectable zero state. Informational findings count and never show a clean checkmark.
+- Give each `DiagnosticOccurrence` a unique stable `id`, `scopeId`, `severity` (`DiagnosticSeverity` is `"error" | "warning" | "info"`), stable `type`, shared `typeLabel` and individual `message`. Replace snapshots on refresh, keeping IDs tied to the underlying finding. Counts represent occurrences. Groups use type within severity.
+- Tab to a count and use Enter or Space to open it or expand a type. Escape, Close and outside dismissal close the popover. Escape returns focus to the opener. Optional `actions` each take an `id` unique within the occurrence, `label`, optional `ariaLabel` and `onAction`. Choosing one closes the disclosure and invokes only that callback. The app owns navigation and selection.
+
+See **Status & feedback → Code** in the catalog for the complete TSX examples.
 
 ## Actions
 
@@ -80,7 +102,7 @@ import {layout, gap, paddingInline} from '@from-trees/ui/utilities';
 
 `ListItem = {id, title, metadata}` plus **either** `{status: {label, tone?}}` **or** `{actions?, actionLabel?}`. Title and metadata are plain strings. Status tones match Badge. Actions use the shared Action API; their default accessible menu name is `${title} actions`. A row without actions or status is informational. IDs must be unique and stable.
 
-There are no children, row renderers, class/style overrides, inline button variants or separator variants. Even a single action stays in the row menu. Keep concise metadata on one line; full strings remain in the DOM and the native title tooltip when truncated. Detailed records belong in the inspection workflow. Applications own date formatting, navigation callbacks, permissions and restore confirmations. Loading/error feedback sits beside the list, using shared Status, while existing data remains visible.
+There are no children, row renderers, class/style overrides, inline button variants or separator variants. Even a single action stays in the row menu. Keep concise metadata on one line; full strings remain in the DOM and the native title tooltip when truncated. Detailed records belong in the inspection workflow. Applications own date formatting, navigation callbacks, permissions and restore confirmations. Use Status for refresh progress or a new failure. Keep existing rows visible and mark stale data in the owning header until recovery.
 
 ```tsx
 import {List, type ListItem} from '@from-trees/ui';
@@ -234,7 +256,7 @@ Use it for materials, colors, profiles, cabinet configurations and other choices
 </div>
 ```
 
-Placeholders are hidden from assistive technology; the owning region supplies one loading announcement and busy state. Replace the entire loading region with real content when the request resolves; on failure, replace it with `Status tone="danger"` and a retry action. A shimmer is never proof that data exists or that a request has completed. Applications own loading, cancellation, retries and errors. See Status & feedback for the isolated shapes and Designer toolbars for the dialog composition.
+Placeholders are hidden from assistive technology; the owning region supplies one loading announcement and busy state. Replace the entire loading region with real content when the request resolves; on an immediate failure, show `Status tone="danger"` and a retry action. Clear that result on retry and keep stale retained data diagnostics in the header. A shimmer is never proof that data exists or that a request has completed. Applications own loading, cancellation, retries and errors. See Status & feedback for the isolated shapes and Designer toolbars for the dialog composition.
 
 The [advanced cabinet customizer inspector exploration](customizer-inspector-prototype.md) composes the existing parameter, panel, menu, list and swatch components around cabinet, part and drawer contexts. Its cabinet schema stays in the catalog; app adoption is a separate reviewed change.
 

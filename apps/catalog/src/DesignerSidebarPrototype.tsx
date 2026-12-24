@@ -15,6 +15,7 @@ import {
   Select,
   SidePanel,
   Status,
+  DiagnosticIndicators,
   Switch,
   TextInput,
   type Parameter,
@@ -378,6 +379,8 @@ export function DesignerSidebarPrototype() {
   const baseline =
     seeds.current.find((candidate) => candidate.id === selected) ?? item;
   const cabinet = item && cabinetKinds.includes(item.kind);
+  const attention =
+    context === "selection" && item?.countertop && item.overhang > 24;
   const locked = readOnly || item?.kind === "automatic";
   const patch = (changes: Partial<Item>) =>
     setItems((current) =>
@@ -541,7 +544,7 @@ export function DesignerSidebarPrototype() {
         </Button>
         {outline && (
           <>
-            <Status>Select a wall in the plan.</Status>
+            <p>Select a wall in the plan.</p>
             <NumericRows
               heading={selectedWall}
               fields={[
@@ -730,7 +733,7 @@ export function DesignerSidebarPrototype() {
   } else if (!item) {
     body = (
       <>
-        <Status>Select an object in the plan or 3D view.</Status>
+        <p>Select an object in the plan or 3D view.</p>
         <Button icon="settings" onPress={() => setContext("room")}>
           Room settings
         </Button>
@@ -742,7 +745,6 @@ export function DesignerSidebarPrototype() {
     const automatic = item.kind === "automatic";
     const wall = item.kind === "wall";
     const topApplicable = item.kind === "base" || item.kind === "island";
-    const attention = item.countertop && item.overhang > 24;
     body = (
       <>
         {automatic && (
@@ -752,14 +754,6 @@ export function DesignerSidebarPrototype() {
               Select controlling cabinet
             </Button>
           </>
-        )}
-        {attention && (
-          <Status tone="danger">
-            Countertop needs attention.{" "}
-            <Button isDisabled={locked} onPress={() => openTask("countertop")}>
-              Review countertop
-            </Button>
-          </Status>
         )}
         <NumericRows
           heading="Size"
@@ -1092,11 +1086,6 @@ export function DesignerSidebarPrototype() {
             }
             hasError={attention}
           >
-            {attention && (
-              <Status tone="danger">
-                Overhang exceeds 24 in. Edit the countertop to resolve it.
-              </Status>
-            )}
             <Toggle
               label="Enabled"
               value={item.countertop}
@@ -1166,6 +1155,31 @@ export function DesignerSidebarPrototype() {
             }
             actions={
               <div {...stylex.props(styles.inline)}>
+                {attention && item && (
+                  <DiagnosticIndicators
+                    label={item.name}
+                    occurrences={[
+                      {
+                        id: item.id + "-overhang",
+                        scopeId: item.id,
+                        severity: "error",
+                        type: "overhang",
+                        typeLabel: "Countertop overhang",
+                        message:
+                          "Overhang exceeds 24 in. Edit the countertop to resolve it.",
+                        actions: locked
+                          ? []
+                          : [
+                              {
+                                id: "review",
+                                label: "Review countertop",
+                                onAction: () => openTask("countertop"),
+                              },
+                            ],
+                      },
+                    ]}
+                  />
+                )}
                 {readOnly && <Badge>Read-only</Badge>}
                 {context === "selection" && item?.kind === "automatic" && (
                   <Badge>Generated</Badge>
@@ -1263,7 +1277,8 @@ export function DesignerSidebarPrototype() {
             </Select>
           )}
           <p {...stylex.props(styles.note)}>
-            Use these controls to select an object in place of the plan or 3D view.
+            Use these controls to select an object in place of the plan or 3D
+            view.
           </p>
           <p {...stylex.props(styles.note)}>
             Explore contexts, collapsed sections, shared-style impact, object
@@ -1347,10 +1362,10 @@ export function DesignerSidebarPrototype() {
       >
         {styleDraft && (
           <div {...stylex.props(layout.stack, gap.lg)}>
-            <Status>
+            <p>
               Changes apply to every assigned object, not just the current
               selection.
-            </Status>
+            </p>
             <TextInput
               label="Style name"
               value={styleDraft.name}
@@ -1450,10 +1465,10 @@ export function DesignerSidebarPrototype() {
                     setTaskDraft({ ...taskDraft, configuration })
                   }
                 />
-                <Status>
+                <p>
                   Detailed parts, joinery and fabrication remain in the
                   application editor.
-                </Status>
+                </p>
               </>
             ) : (
               <>
@@ -1489,9 +1504,7 @@ export function DesignerSidebarPrototype() {
                   ]}
                 />
                 {taskDraft.overhang > 24 && (
-                  <Status tone="danger">
-                    Reduce overhang to 24 in or less before saving.
-                  </Status>
+                  <p>Reduce overhang to 24 in or less before saving.</p>
                 )}
               </>
             )}

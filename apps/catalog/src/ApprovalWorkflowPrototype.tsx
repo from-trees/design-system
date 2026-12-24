@@ -92,6 +92,7 @@ export function ApprovalWorkflowPrototype() {
   const [instructions, setInstructions] = useState(""),
     [finalized, setFinalized] = useState(false),
     [sent, setSent] = useState(false);
+  const [fileError, setFileError] = useState("");
   const [error, setError] = useState(""),
     [newCustomer, setNewCustomer] = useState(false),
     [newName, setNewName] = useState(""),
@@ -177,6 +178,7 @@ export function ApprovalWorkflowPrototype() {
   const move = (next: number) => {
     if (!canReach(next)) return;
     save({ step: next });
+    setFileError("");
     setStep(next);
   };
   const begin = (resume: boolean) => {
@@ -192,6 +194,7 @@ export function ApprovalWorkflowPrototype() {
     setFinalized(d?.finalized ?? false);
     setSent(d?.sent ?? false);
     setError("");
+    setFileError("");
     setOpen(true);
   };
   return (
@@ -217,14 +220,14 @@ export function ApprovalWorkflowPrototype() {
         )}
       </div>
       {draft && (
-        <Status>
+        <p>
           {draft.sent
             ? "Example sent"
             : draft.finalized
               ? "Ready to send"
               : "Draft saved"}{" "}
           · {draft.title} · Step {draft.step + 1} of 5
-        </Status>
+        </p>
       )}
       <Surface
         size="workflow"
@@ -439,6 +442,8 @@ export function ApprovalWorkflowPrototype() {
                 </div>
                 <input
                   id="approval-example-files"
+                  aria-invalid={!!fileError}
+                  aria-describedby={fileError ? "approval-file-error" : undefined}
                   type="file"
                   multiple
                   accept="application/pdf,image/png,image/jpeg"
@@ -461,15 +466,17 @@ export function ApprovalWorkflowPrototype() {
                       next.length + linked.length > 10 ||
                       added.some((file) => file.size > 20 * 1024 * 1024)
                     ) {
-                      setError(
+                      setFileError(
                         "Use PDF, PNG or JPEG files within the file and size limits.",
                       );
                       return;
                     }
+                    setFileError("");
                     setFiles(next);
                     save({ files: next });
                   }}
                 />
+                {fileError && <p role="alert" id="approval-file-error">{fileError}</p>}
                 {files.map((file, i) => (
                   <div
                     key={i}
@@ -519,7 +526,7 @@ export function ApprovalWorkflowPrototype() {
                   >
                     <strong>{name}</strong>
                     {packages.includes(name) ? (
-                      <Status tone="success">Customer package ready</Status>
+                      <p>Customer package ready</p>
                     ) : (
                       <div {...stylex.props(layout.row)}>
                         <Button
@@ -570,11 +577,11 @@ export function ApprovalWorkflowPrototype() {
             )}
             {step === 4 && (
               <>
-                <Status tone={sent ? "success" : "neutral"}>
+                <p>
                   {sent
                     ? "Example approval sent. No email was delivered."
                     : "Approval request saved and ready to send."}
-                </Status>
+                </p>
                 <p {...stylex.props(styles.copy)}>
                   Send to {customer?.name} · {customer?.email}
                 </p>

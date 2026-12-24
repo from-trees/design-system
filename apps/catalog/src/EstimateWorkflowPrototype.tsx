@@ -10,7 +10,6 @@ import {
   InfoTooltip,
   Select,
   SidePanel,
-  Status,
   TextInput,
   WorkflowProgress,
   type WorkflowStep,
@@ -876,11 +875,11 @@ export function EstimateWorkflowPrototype() {
                     <strong>
                       {g.title} · revision {g.design!.revision}
                     </strong>
-                    <Status>
+                    <p>
                       {g.design!.packageRevision === g.design!.revision
                         ? "Customer package ready"
                         : "Customer package required"}
-                    </Status>
+                    </p>
                     <div {...stylex.props(layout.row)}>
                       <Button
                         isDisabled={locked}
@@ -894,9 +893,9 @@ export function EstimateWorkflowPrototype() {
                   </div>
                 ))}
               {!active.some((g) => g.design) && (
-                <Status>
+                <p>
                   No linked designs. You can upload supporting documents below.
-                </Status>
+                </p>
               )}
               <label {...stylex.props(layout.stack, gap.sm)}>
                 Additional documents
@@ -992,11 +991,11 @@ export function EstimateWorkflowPrototype() {
           )}
           {draft.step === 5 && (
             <>
-              <Status>
+              <p>
                 {draft.sent
                   ? "Estimate sent. Awaiting the customer's response."
                   : "Estimate finalized and ready to send."}
-              </Status>
+              </p>
               <p>
                 Send to {draft.customer?.name} · {draft.customer?.email}
               </p>
@@ -1032,10 +1031,10 @@ export function EstimateWorkflowPrototype() {
         }
       >
         <div {...stylex.props(layout.stack, gap.md)}>
-          <Status>
+          <p>
             Sample California lookup. No live tax determination is made in this
             example.
-          </Status>
+          </p>
           <TextInput
             label="Street address"
             value={address.street}
@@ -1072,7 +1071,7 @@ export function EstimateWorkflowPrototype() {
               Find tax rate
             </Button>
           </div>
-          {found && <Status>Sample result: 8.75%</Status>}
+          {found && <p>Sample result: 8.75%</p>}
         </div>
       </Dialog>
       <Dialog

@@ -12,9 +12,20 @@ Use the native utility objects from `@from-trees/ui/utilities` for common spacin
 
 ## Actions and choices
 
-An action group may show at most two adjacent buttons. Use `ActionGroup` for dynamic collections so three or more actions collapse automatically. `primaryId` retains one primary action plus a menu. A group of three or more icon buttons is still an action group and must collapse. Tabs, switches and segmented choices are selection controls, not action groups.
+An action group may show at most two adjacent buttons. Use `ActionGroup` for dynamic collections so three or more actions collapse automatically. `primaryId` retains one primary action plus a menu. Three or more icon commands must still collapse. Diagnostic counts are disclosures, separate from commands. Tabs, switches and segmented choices are selection controls, not action groups.
 
 Use icon-only controls for recognizable actions; supply a short, specific accessible label. Use short icon+text buttons when interpretation requires context. Menu items always have visible labels. Disabled actions may remain visible when their availability is useful; do not expose privileged data through those labels.
+
+## Operation feedback and diagnostics
+
+Use `Status` banners exclusively for live operation feedback, such as preparing an export, changes just saved, a partial upload or an immediate save failure. The operation owns the message. Clear or replace it on retry, resolution or context change. Never time out a failure.
+
+Put every persistent or computed error, warning and informational finding in the nearest owning header with `DiagnosticIndicators`. This includes findings from live editing, restored conditions, polling results, stale data and threshold breaches. Never stack persistent banners in the body or repeat a finding in a banner and a disclosure. Keep routine facts, instructions, empty states and lifecycle labels in ordinary UI. Associate field validation with inputs. Preserve explicit confirmations, unavailable-page recovery and action gating. An occurrence can link to a relevant field, record or report.
+
+- Give immediate feedback when an export just failed. Show a revision that remains ineligible for export in its header.
+- A newly failed refresh can announce the event once. Stale retained data belongs in the header until recovery. Repeated polls update counts and details silently.
+
+Put the severity disclosures beside Help in the header. Keep them separate from the two-command limit. See the [component API](components.md#operation-feedback-and-diagnostics).
 
 ## Optional explanations
 
@@ -42,7 +53,7 @@ Keep the work visible as the workflow grows. Start with the existing overlay ana
 
 | Region | What belongs here | Example |
 | --- | --- | --- |
-| Header | Title, back navigation, view controls and dismissal | Revision, Code View and Close |
+| Header | Title, diagnostics, back navigation, view controls and dismissal | Revision, Code View and Close |
 | Body | Information, editing, evidence and interactions tied to one item | Description, metadata, tests, screenshots, discussion and Reply |
 | Footer | The main decision and related workflow actions | Approve and queue with a Review actions disclosure |
 

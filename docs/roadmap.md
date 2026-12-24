@@ -26,7 +26,7 @@ This is a standalone first implementation. “Implemented” means available for
 | Visual selectors and material previews          | Planned                    | Thumbnail choices, keyboard behavior and long lists                                      |
 | Toolbar and overflow measurement                | Planned                    | ActionGroup handles explicit action lists today                                          |
 | Dedicated progress/empty/loading patterns       | Planned                    | Initial feedback primitives only                                                         |
-| Toasts and notification queue                   | Planned                    | Keep task feedback inline by default                                                     |
+| Toasts and notification queue                   | Planned                    | Reserve inline Status for live operations. Keep findings in header disclosures.                                                     |
 | Custom application themes                       | Planned                    | Public semantic-token customization contract; built-in themes today                      |
 | Automated browser accessibility sweep           | Planned                    | Initial interaction tests plus manual browser QA; no blanket accessibility certification |
 | Cabinitron screen inventory                     | Pending adoption           | Track all default and conditional controls with a destination                            |

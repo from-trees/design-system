@@ -1,5 +1,11 @@
 import * as stylex from "@stylexjs/stylex";
-import { InfoTooltip, List, Panel, ParameterRow, Status } from "@from-trees/ui";
+import {
+  InfoTooltip,
+  List,
+  Panel,
+  ParameterRow,
+  DiagnosticIndicators,
+} from "@from-trees/ui";
 import { layout, gap } from "@from-trees/ui/utilities";
 import { businessPath } from "./workspaceNavigationModel";
 import { customerExample } from "./customerDirectoryData";
@@ -108,20 +114,34 @@ export function CustomerDirectoryProfile({
       />
     );
   if (section === "activity")
-    return <Status>Customer version 3 · Example team member · Nov 4</Status>;
+    return <p>Customer version 3 · Example team member · Nov 4</p>;
   return (
     <div {...stylex.props(layout.stack, gap.lg)}>
-      {customer.reviewRequired && (
-        <Status tone="warning">Imported identity needs review.</Status>
-      )}
       <Panel
         title="Customer profile"
         actions={
-          <InfoTooltip label="Saved customer identity">
-            Contacts and addresses belong to this customer. Updating directory
-            details does not rewrite saved document revisions. Archived
-            references remain readable; new work requires active selections.
-          </InfoTooltip>
+          <div {...stylex.props(layout.row, layout.alignCenter, gap.sm)}>
+            {customer.reviewRequired && (
+              <DiagnosticIndicators
+                label="Customer profile"
+                occurrences={[
+                  {
+                    id: id + "-identity",
+                    scopeId: id,
+                    severity: "warning",
+                    type: "identity",
+                    typeLabel: "Imported identity",
+                    message: "Imported identity needs review.",
+                  },
+                ]}
+              />
+            )}
+            <InfoTooltip label="Saved customer identity">
+              Contacts and addresses belong to this customer. Updating directory
+              details does not rewrite saved document revisions. Archived
+              references remain readable; new work requires active selections.
+            </InfoTooltip>
+          </div>
         }
       >
         {[

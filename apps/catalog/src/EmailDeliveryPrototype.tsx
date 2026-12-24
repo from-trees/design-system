@@ -66,6 +66,7 @@ export function EmailDeliveryPrototype() {
           label: e.label,
         }))}
         onChange={(value) => {
+          setSent(undefined);
           setKind(value as Kind);
           setDraft(initial(value as Kind));
         }}
@@ -81,6 +82,7 @@ export function EmailDeliveryPrototype() {
           <Button
             variant="primary"
             onPress={() => {
+              setSent(undefined);
               setDraft(initial(kind));
               setOpen(true);
             }}

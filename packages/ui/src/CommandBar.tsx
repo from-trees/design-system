@@ -106,6 +106,8 @@ const styles = stylex.create({
   commands: { width: "auto", maxWidth: "100%", marginLeft: "auto" },
   taskActions: {
     display: "flex",
+    flexWrap: "wrap",
+    maxWidth: "100%",
     alignItems: "center",
     gap: 8,
     marginLeft: "auto",

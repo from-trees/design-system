@@ -1064,10 +1064,10 @@ export function DesignerToolbarPrototype() {
             }))}
           />
         ) : (
-          <Status>
+          <p>
             {task} opens a focused application task here. Existing application
             behavior is preserved during adoption.
-          </Status>
+          </p>
         )}
       </SidePanel>
       <Dialog

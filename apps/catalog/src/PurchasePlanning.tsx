@@ -4,14 +4,13 @@ import {
   Badge,
   Button,
   DataTable,
-  DiagnosticIndicator,
+  DiagnosticIndicators,
   DocumentSection,
   List,
   Panel,
   Section,
   Select,
   SidePanel,
-  Status,
   type TableColumn,
   type TableQuery,
   layout,
@@ -268,7 +267,7 @@ function Workspace({ scenario }: { scenario: string }) {
     <Panel
       title="Facing desks · Rev 4"
       actions={
-        <DiagnosticIndicator
+        <DiagnosticIndicators
           label="Purchasing issues"
           occurrences={
             blocked
@@ -302,7 +301,7 @@ function Workspace({ scenario }: { scenario: string }) {
                       actions: [
                         {
                           id: "inspect",
-                          label: "Review slides",
+                          label: "Review missing cost",
                           onAction: () => open(4),
                         },
                       ],
@@ -336,22 +335,8 @@ function Workspace({ scenario }: { scenario: string }) {
         in drafts · Includes known supplier fees. Filters and checks leave the
         project total unchanged.
       </p>
-      {blocked && (
-        <Status tone="warning">
-          Desktop stock needs review.{" "}
-          <Button onPress={() => open("stock")}>Review stock</Button>
-        </Status>
-      )}
-      {missing > 0 && (
-        <Status tone="warning">
-          Expected subtotal excludes the slides.{" "}
-          <Button onPress={() => open(4)}>Review missing cost</Button>
-        </Status>
-      )}
       {drafts.length > 0 && (
-        <Status tone="success">
-          {drafts.length} vendor drafts created. Nothing issued or sent.
-        </Status>
+        <p>{drafts.length} vendor drafts created. Nothing issued or sent.</p>
       )}
       <div {...row()}>
         <strong>
@@ -419,6 +404,31 @@ function Workspace({ scenario }: { scenario: string }) {
             (panel === "stock" ? "Desktop stock" : "Review purchase orders")
           }
           size="workflow"
+          headerActions={
+            panel === "review" && (
+              <DiagnosticIndicators
+                label="Review purchase orders"
+                occurrences={picks
+                  .filter((r) => !r.supplier)
+                  .map((r) => ({
+                    id: "supplier-" + r.i,
+                    scopeId: "orders",
+                    severity: "warning",
+                    type: "supplier",
+                    typeLabel: "Missing supplier",
+                    message: r.name + " excluded · Select a supplier",
+                    actions: [
+                      {
+                        id: "compare",
+                        label: "Compare suppliers",
+                        ariaLabel: "Compare suppliers for " + r.name,
+                        onAction: () => open(r.i),
+                      },
+                    ],
+                  }))}
+              />
+            )
+          }
           onOpenChange={(v) => {
             if (!v) close();
           }}
@@ -452,10 +462,10 @@ function Workspace({ scenario }: { scenario: string }) {
                 boards are only 96 in long. Narrow boards can be edge glued, but
                 each strip must span the full length plus trim.
               </p>
-              <Status tone="warning">
+              <p>
                 Check rough stock length and surfacing allowance before
                 refreshing. No purchase quantity or price is available.
-              </Status>
+              </p>
             </div>
           ) : current ? (
             <div {...stack()}>
@@ -563,17 +573,10 @@ function Workspace({ scenario }: { scenario: string }) {
             </div>
           ) : (
             <div {...stack()}>
-              <Status>
+              <p>
                 Selected lines only. Drafts reserve quantities. Issuing and
                 sending are separate steps.
-              </Status>
-              {picks
-                .filter((r) => !r.supplier)
-                .map((r) => (
-                  <Status key={r.name} tone="warning">
-                    {r.name} excluded · Select a supplier
-                  </Status>
-                ))}
+              </p>
               {groups.map((group) => {
                 const amount = total(group.map((r) => ({ amount: r.amount! })));
                 const budget = group.every((r) => r.expected !== null)

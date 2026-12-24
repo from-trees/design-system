@@ -347,9 +347,9 @@ export function TablesDemo({ state }: { state: ExampleState }) {
       >
         {selected && (
           <div {...stylex.props(layout.stack, gap.md)}>
-            <Status>
+            <p>
               Table navigation example. No invoice is issued or changed.
-            </Status>
+            </p>
             <dl>
               <dt>Customer</dt>
               <dd>{selected.customer}</dd>

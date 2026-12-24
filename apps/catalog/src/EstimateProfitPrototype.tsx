@@ -86,7 +86,7 @@ export function EstimateProfitPrototype() {
                 Save prices
               </Button>
             )}
-            <Button onPress={() => setCustomer(!customer)}>
+            <Button onPress={() => { setSaved(false); setCustomer(!customer); }}>
               {customer ? "Back to editing" : "Customer preview"}
             </Button>
           </>
