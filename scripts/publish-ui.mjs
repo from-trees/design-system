@@ -51,7 +51,7 @@ function publish(file) {
 async function download(url) {
   const response = await request(url);
   if (!response) throw new Error("Published UI archive is missing");
-  return response.arrayBuffer();
+  return response.bytes();
 }
 
 // Keep the registry operations replaceable for offline tests. No install or

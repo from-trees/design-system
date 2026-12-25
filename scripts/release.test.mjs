@@ -151,6 +151,25 @@ test("publishes the checked archive, reads it back, then verifies a retry withou
   assert.deepEqual(files, ["./output/from-trees-ui-2026.1224.1.tgz"]);
 });
 
+test("verifies actual Fetch response bodies on registry readback", async (t) => {
+  const data = Buffer.from([0x1f, 0x8b, 0x08, 0x00, 0xff, 0x80]);
+  const digest = "sha512-" + createHash("sha512").update(data).digest("base64");
+  let archive = data;
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (url === "https://npm.pkg.github.com/@from-trees%2fui")
+      return Response.json({ name: record.name, ...pkg });
+    assert.equal(url, tarball);
+    return new Response(archive);
+  });
+  assert.deepEqual(await release(version, digest, data), {
+    existing: true,
+    tarball,
+  });
+  archive = Buffer.from(data);
+  archive[0] ^= 1;
+  await assert.rejects(release(version, digest, data), /Registry bytes differ/);
+});
+
 test("supports a first publication with no prior registry entry", async () => {
   let published = false;
   const io = {
