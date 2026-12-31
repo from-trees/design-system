@@ -317,3 +317,5 @@ Open `/?example=universal-search` in the catalog. Use `UniversalSearch` from `@f
 Each item carries `id`, `categoryId`, `title`, `href` and optional `subtitle` and `reason`. Use a unique category and ID pair within each list. Extend the item type with application metadata as needed. The app owns access checks, ranking, request cancellation, navigation and dismissal after `onSelect(item)`. Validate destinations before navigation. Set `loading` while awaiting results and clear `error` when retrying via `onRetry`. Both states hide stale actions.
 
 Enter from the input selects the first visible result. Up and Down move through records. Left, Right, Home and End move between tabs. Escape dismisses the dialog.
+
+Compare the [desktop dialog](review/universal-search/desktop.png) and [phone layout](review/universal-search/phone.png) with the same sample records.
