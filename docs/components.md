@@ -304,3 +304,16 @@ The application owns access, extraction, record identity, edits, persistence and
 ### Recovery and release
 
 The original local design-system commit was `c91c61f5499edaa04edd7602334995d7a013b55d`. Its viewer, workspace and index matched the sources in `from-trees-ui-0.18.0-c91c61f.tgz` byte for byte (SHA-256 `275e17e577810253550c445821a3e086c96079e8d01f7e57f1233875e5efe0d9`). That archive and the separate 0.18.0 main line had different exports. The restored source includes table selection and both diagnostic APIs. See [automatic DateVer releases](../README.md#automatic-ui-releases) for the current numbering scheme. Confirm catalog behavior and verify a stable release from reviewed main before adoption. Local packs and CI artifacts are for testing only.
+
+## Universal search
+
+Open `/?example=universal-search` in the catalog. Use `UniversalSearch` from `@from-trees/ui` for a workspace-wide search. Keep table filters local. The app controls `open`, `query` and `category` through their matching change callbacks. An undefined category means All. Provide `results` with:
+
+- `categories` containing unique string IDs, labels, icon keys and total counts before pagination. Map keys to decorative icons with `renderIcon(key)`.
+- `bestMatches` in rank order across categories. Up to five appear above the tabs.
+- `groups` with one entry per category ID and its ordered items. Tabs filter these groups. Keep category metadata available even for empty groups.
+- `important` with contextual actions and optional reasons. These remain available across tabs.
+
+Each item carries `id`, `categoryId`, `title`, `href` and optional `subtitle` and `reason`. Use a unique category and ID pair within each list. Extend the item type with application metadata as needed. The app owns access checks, ranking, request cancellation, navigation and dismissal after `onSelect(item)`. Validate destinations before navigation. Set `loading` while awaiting results and clear `error` when retrying via `onRetry`. Both states hide stale actions.
+
+Enter from the input selects the first visible result. Up and Down move through records. Left, Right, Home and End move between tabs. Escape dismisses the dialog.

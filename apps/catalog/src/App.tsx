@@ -93,6 +93,7 @@ export default function App() {
       </ThemeProvider>
     );
   const hasStates = [
+    "universal-search",
     "tables",
     "lists",
     "buttons",

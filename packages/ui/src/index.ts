@@ -126,3 +126,10 @@ export {
 export { ReviewFiles, type ReviewFile } from "./ReviewFiles";
 export { DiscussionEntry, type DiscussionActor } from "./DiscussionEntry";
 export { DocumentSource, type SourceSelection } from "./DocumentSource";
+export {
+  UniversalSearch,
+  type UniversalSearchItem,
+  type UniversalSearchCategory,
+  type UniversalSearchResults,
+  type UniversalSearchProps,
+} from "./UniversalSearch";

@@ -12,6 +12,7 @@ export type PageId =
   | "menus"
   | "fields"
   | "swatches"
+  | "universal-search"
   | "searchable-object-selector"
   | "help"
   | "parameters"
@@ -102,6 +103,14 @@ export const pages: {
     group: "Components",
     description:
       "Choose by appearance. Compact parameter fields open labeled visual grids for materials, colors, profiles and configurations. Applications provide the previews.",
+  },
+  {
+    id: "universal-search",
+    title: "Universal search",
+    icon: "search",
+    group: "Components",
+    description:
+      "Find records across the workspace and open items that need attention.",
   },
   {
     id: "searchable-object-selector",
@@ -316,6 +325,11 @@ export const behavior: Partial<Record<PageId, string[]>> = {
     "Drawer rows are top to bottom. Defaults and individual overrides have separate identity; inherited values follow array settings and Reset restores inheritance.",
     "Preview finishes never dirty the configuration. Save and Cancel exercise local catalog snapshots; domain geometry and permission enforcement stay app-owned.",
     "Review Room cabinet, Standalone and Read only. Actual app adoption preserves real swatches, sink/library tasks, geometry and saved revisions.",
+  ],
+  "universal-search": [
+    "Try kitchen, d1 or a term with no matches. Switch categories to narrow the grouped results.",
+    "Use Up and Down from the search field, Left and Right on category tabs, Enter to select and Escape to close.",
+    "Try Loading and Error in Example state. Retry restores results. Navigation is simulated.",
   ],
   "searchable-object-selector": [
     "Try HB-104 brass to find a faucet by its hidden SKU and visible finish.",
