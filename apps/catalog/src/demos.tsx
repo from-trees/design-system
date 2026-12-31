@@ -2,6 +2,7 @@ import { DocumentSourceExample } from "./DocumentSourceExample";
 import { PurchasePlanning } from "./PurchasePlanning";
 import { PanelDemo } from "./PanelDemo";
 import { ReviewDemo } from "./ReviewDemo";
+import { UniversalSearchDemo } from "./UniversalSearchDemo";
 import { SearchableObjectSelectorDemo } from "./SearchableObjectSelectorDemo";
 import { DiagnosticsExample } from "./DiagnosticsExample";
 import { CustomerNotePrototype } from "./CustomerNotePrototype";
@@ -1198,6 +1199,8 @@ export function Demo({ page, state }: { page: PageId; state: ExampleState }) {
       return <PurchasePlanning />;
     case "tables":
       return <TablesDemo state={state} />;
+    case "universal-search":
+      return <UniversalSearchDemo key={state} state={state} />;
     case "searchable-object-selector":
       return <SearchableObjectSelectorDemo />;
     case "swatches":
